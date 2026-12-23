@@ -15,7 +15,8 @@ import { Empty, ErrorState, Fade, SkeletonCards } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input, Select } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 
 // Home: dark premium hero + server-side search / filter / sort / pagination.
 // This page only sends query params; all filtering happens on the API.
@@ -107,13 +108,15 @@ export default function HomePage() {
               </label>
               <label>
                 <span className="sr-only">Sport</span>
-                <select value={sport} onChange={resetPage(setSport)}
-                        className="w-full rounded-full bg-white/5 px-4 py-2.5 outline-none sm:w-auto">
-                  <option value="" className="bg-pitch-900">All sports</option>
-                  <option value="football" className="bg-pitch-900">Football</option>
-                  <option value="cricket" className="bg-pitch-900">Cricket</option>
-                  <option value="both" className="bg-pitch-900">Both</option>
-                </select>
+                <Select value={sport || "all"} ariaLabel="Sport"
+                        onValueChange={(v) => { setSport(v === "all" ? "" : v); setPage(1); }}
+                        className="rounded-full py-2.5 sm:w-40"
+                        options={[
+                          { value: "all", label: "All sports" },
+                          { value: "football", label: "Football" },
+                          { value: "cricket", label: "Cricket" },
+                          { value: "both", label: "Both" },
+                        ]} />
               </label>
               <Button ><Search className="h-4 w-4" /> Search</Button>
             </Card>
@@ -144,13 +147,15 @@ export default function HomePage() {
             </label>
             <label>
               <span className="sr-only">Sort turfs</span>
-              <Select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}
-                      className="w-auto py-2.5">
-                <option value="newest">Newest first</option>
-                <option value="priceAsc">Price: low to high</option>
-                <option value="priceDesc">Price: high to low</option>
-                <option value="nameAsc">Name A–Z</option>
-              </Select>
+              <Select value={sort} ariaLabel="Sort turfs"
+                      onValueChange={(v) => { setSort(v); setPage(1); }}
+                      className="w-52 py-2.5"
+                      options={[
+                        { value: "newest", label: "Newest first" },
+                        { value: "priceAsc", label: "Price: low to high" },
+                        { value: "priceDesc", label: "Price: high to low" },
+                        { value: "nameAsc", label: "Name A–Z" },
+                      ]} />
             </label>
           </div>
         </div>

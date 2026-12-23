@@ -11,6 +11,7 @@ import AuthGate from "@/components/auth/AuthGate";
 import BookingCard from "@/components/booking/BookingCard";
 import { Empty, ErrorState, Fade, Loading, Notice, PageHead } from "@/components/ui";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/dialog";
 
 const FILTERS = [
   ["all", "All"],
@@ -26,6 +27,7 @@ function OwnerBookings() {
   const [filter, setFilter] = useState("all");
   const [actionError, setActionError] = useState("");
   const queryClient = useQueryClient();
+  const { ask, confirmDialog } = useConfirm();
 
   const { data: bookings, isPending, isError, error, refetch } = useQuery({
     queryKey: ["owner-bookings"],
@@ -45,6 +47,7 @@ function OwnerBookings() {
 
   return (
     <>
+      {confirmDialog}
       <PageHead
         title="Booking requests"
         subtitle={needsApproval
@@ -94,8 +97,12 @@ function OwnerBookings() {
                   )}
                   {["pending", "paid", "approved"].includes(b.status) && (
                     <Button variant="danger" size="sm"  disabled={setStatus.isPending}
-                            onClick={() => confirm("Cancel this booking?") &&
-                              setStatus.mutate({ id: b._id, status: "cancelled" })}>
+                            onClick={() => ask({
+                              title: "Cancel this booking?",
+                              description: "The player will see this booking as cancelled.",
+                              confirmLabel: "Cancel booking", destructive: true,
+                              onConfirm: () => setStatus.mutate({ id: b._id, status: "cancelled" }),
+                            })}>
                       Cancel
                     </Button>
                   )}

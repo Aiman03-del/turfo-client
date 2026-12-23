@@ -2,7 +2,7 @@
 // ============================================================
 // Turf form: shared create/edit form with validation
 // ============================================================
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { LoaderCircle } from "lucide-react";
@@ -10,7 +10,8 @@ import { Notice } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldError, Label } from "@/components/ui/label";
-import { Input, Select } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 const schema = z.object({
@@ -26,7 +27,7 @@ const schema = z.object({
 // Shared create/edit form for owners. onSubmit(values) does the API call.
 export default function TurfForm({ initial, submitLabel, onSubmit }) {
   const {
-    register, handleSubmit, setError,
+    register, handleSubmit, setError, control,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
@@ -62,11 +63,14 @@ export default function TurfForm({ initial, submitLabel, onSubmit }) {
         </div>
         <div>
           <Label  htmlFor="sport">Sport</Label>
-          <Select id="sport"  {...register("sport")}>
-            <option value="football">Football</option>
-            <option value="cricket">Cricket</option>
-            <option value="both">Both</option>
-          </Select>
+          <Controller name="sport" control={control} render={({ field }) => (
+            <Select id="sport" value={field.value} onValueChange={field.onChange}
+                    options={[
+                      { value: "football", label: "Football" },
+                      { value: "cricket", label: "Cricket" },
+                      { value: "both", label: "Both" },
+                    ]} />
+          )} />
         </div>
       </div>
       <div>

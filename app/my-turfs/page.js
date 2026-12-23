@@ -14,12 +14,14 @@ import { Empty, ErrorState, Fade, Loading, Notice, PageHead } from "@/components
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/dialog";
 
 // Owner CRUD list: create / edit (full form) / activate-deactivate / delete.
 // Booking approvals live on their own page: /owner-bookings.
 function MyTurfs() {
   const [actionError, setActionError] = useState("");
   const queryClient = useQueryClient();
+  const { ask, confirmDialog } = useConfirm();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["my-turfs"] });
 
   const { data: turfs, isPending, isError, error, refetch } = useQuery({
@@ -40,6 +42,7 @@ function MyTurfs() {
 
   return (
     <>
+      {confirmDialog}
       <PageHead title="My turfs" subtitle="Your grounds, prices and availability."
                 action={
                   <div className="flex gap-2.5">
@@ -88,8 +91,12 @@ function MyTurfs() {
                       </Button>
                       <Button variant="danger" size="sm"  disabled={remove.isPending}
                               aria-label={`Delete ${turf.name}`}
-                              onClick={() => confirm(`Delete "${turf.name}"? This cannot be undone.`) &&
-                                remove.mutate(turf._id)}>
+                              onClick={() => ask({
+                                title: `Delete "${turf.name}"?`,
+                                description: "This cannot be undone. Players will no longer see this turf.",
+                                confirmLabel: "Delete turf", destructive: true,
+                                onConfirm: () => remove.mutate(turf._id),
+                              })}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>

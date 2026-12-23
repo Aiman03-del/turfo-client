@@ -12,6 +12,7 @@ import AuthGate from "@/components/auth/AuthGate";
 import BookingCard from "@/components/booking/BookingCard";
 import { Empty, ErrorState, Fade, Loading, Notice, PageHead } from "@/components/ui";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/dialog";
 
 // Player booking history with status + payment status.
 // Stripe sends the player back here with ?paid=1 (success) or ?paid=0.
@@ -21,6 +22,7 @@ function MyBookings() {
   const sessionId = searchParams.get("session_id");
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState("");
+  const { ask, confirmDialog } = useConfirm();
   // Stripe return: "verifying" until the SERVER confirms with Stripe.
   // The ?paid=1 flag alone is never trusted as proof of payment.
   const [confirmState, setConfirmState] = useState(sessionId ? "verifying" : "");
@@ -58,6 +60,7 @@ function MyBookings() {
 
   return (
     <>
+      {confirmDialog}
       <PageHead title="My bookings" subtitle="Your games, payments and their status."
                 action={<Button asChild><Link href="/" >Book a turf</Link></Button>} />
 
@@ -95,13 +98,23 @@ function MyBookings() {
                   )}
                   {!["cancelled", "completed"].includes(b.status) && (
                     <Button variant="outline" size="sm"  disabled={cancel.isPending}
-                            onClick={() => confirm("Cancel this booking?") && cancel.mutate(b._id)}>
+                            onClick={() => ask({
+                              title: "Cancel this booking?",
+                              description: "The slot will be released for other players.",
+                              confirmLabel: "Cancel booking", destructive: true,
+                              onConfirm: () => cancel.mutate(b._id),
+                            })}>
                       Cancel booking
                     </Button>
                   )}
                   {b.status === "cancelled" && (
                     <Button variant="danger" size="sm"  disabled={remove.isPending}
-                            onClick={() => confirm("Delete this booking permanently?") && remove.mutate(b._id)}>
+                            onClick={() => ask({
+                              title: "Delete this booking?",
+                              description: "This permanently removes it from your history.",
+                              confirmLabel: "Delete", destructive: true,
+                              onConfirm: () => remove.mutate(b._id),
+                            })}>
                       <Trash2 className="h-4 w-4" /> Delete
                     </Button>
                   )}

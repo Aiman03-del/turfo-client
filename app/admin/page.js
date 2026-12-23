@@ -12,7 +12,9 @@ import { Empty, ErrorState, Fade, Loading, Notice, PageHead, StatusBadge } from 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input, Select } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { useConfirm } from "@/components/ui/dialog";
 
 // Admin: all users (change role / block-unblock) + all payments.
 // You cannot change your own role or block yourself from here.
@@ -21,6 +23,7 @@ function Admin({ user }) {
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const queryClient = useQueryClient();
+  const { ask, confirmDialog } = useConfirm();
 
   const users = useQuery({
     queryKey: ["admin-users"],
@@ -49,6 +52,7 @@ function Admin({ user }) {
 
   return (
     <>
+      {confirmDialog}
       <PageHead title="Admin" subtitle="Manage users, roles, blocking and payments." />
       {actionError && <div className="mb-6"><Notice tone="error">{actionError}</Notice></div>}
       {notice && <div className="mb-6"><Notice tone="success">{notice}</Notice></div>}
@@ -95,16 +99,18 @@ function Admin({ user }) {
                           <label>
                             <span className="sr-only">Role for {u.name}</span>
                             <Select value={u.role} disabled={isSelf || updateUser.isPending}
-                                    className="w-auto py-2 disabled:opacity-50"
-                                    onChange={(e) => updateUser.mutate({
+                                    ariaLabel={`Role for ${u.name}`}
+                                    className="w-36 py-2"
+                                    onValueChange={(role) => updateUser.mutate({
                                       id: u._id,
-                                      body: { role: e.target.value },
-                                      label: `${u.name} is now a ${e.target.value}.`,
-                                    })}>
-                              <option value="player">Player</option>
-                              <option value="owner">Owner</option>
-                              <option value="admin">Admin</option>
-                            </Select>
+                                      body: { role },
+                                      label: `${u.name} is now a ${role}.`,
+                                    })}
+                                    options={[
+                                      { value: "player", label: "Player" },
+                                      { value: "owner", label: "Owner" },
+                                      { value: "admin", label: "Admin" },
+                                    ]} />
                           </label>
                         </td>
                         <td className="px-5 py-4">
@@ -115,16 +121,19 @@ function Admin({ user }) {
                         <td className="px-5 py-4 text-right">
                           <Button variant={u.isBlocked ? "outline" : "danger"} size="sm" disabled={isSelf || updateUser.isPending}
                                   
-                                  onClick={() => {
-                                    const verb = u.isBlocked ? "Unblock" : "Block";
-                                    if (confirm(`${verb} ${u.name}?`)) {
-                                      updateUser.mutate({
-                                        id: u._id,
-                                        body: { isBlocked: !u.isBlocked },
-                                        label: `${u.name} ${u.isBlocked ? "unblocked" : "blocked"}.`,
-                                      });
-                                    }
-                                  }}>
+                                  onClick={() => ask({
+                                    title: `${u.isBlocked ? "Unblock" : "Block"} ${u.name}?`,
+                                    description: u.isBlocked
+                                      ? "They will be able to sign in and use Turfo again."
+                                      : "They will not be able to sign in until you unblock them.",
+                                    confirmLabel: u.isBlocked ? "Unblock" : "Block",
+                                    destructive: !u.isBlocked,
+                                    onConfirm: () => updateUser.mutate({
+                                      id: u._id,
+                                      body: { isBlocked: !u.isBlocked },
+                                      label: `${u.name} ${u.isBlocked ? "unblocked" : "blocked"}.`,
+                                    }),
+                                  })}>
                             <Ban className="h-4 w-4" /> {u.isBlocked ? "Unblock" : "Block"}
                           </Button>
                         </td>
