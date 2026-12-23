@@ -1,0 +1,184 @@
+"use client";
+// ============================================================
+// Admin page: users (role/block) + payments
+// ============================================================
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Ban, Search } from "lucide-react";
+import { api } from "@/lib/api";
+import { money } from "@/lib/format";
+import AuthGate from "@/components/AuthGate";
+import { Empty, ErrorState, Fade, Loading, Notice, PageHead, StatusBadge } from "@/components/ui";
+
+// Admin: all users (change role / block-unblock) + all payments.
+// You cannot change your own role or block yourself from here.
+function Admin({ user }) {
+  const [search, setSearch] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [notice, setNotice] = useState("");
+  const queryClient = useQueryClient();
+
+  const users = useQuery({
+    queryKey: ["admin-users"],
+    queryFn: async () => (await api("/admin/users")).users,
+  });
+  const payments = useQuery({
+    queryKey: ["admin-payments"],
+    queryFn: async () => (await api("/admin/payments")).payments,
+  });
+
+  const updateUser = useMutation({
+    mutationFn: ({ id, body }) => api(`/admin/users/${id}`, {
+      method: "PUT", body: JSON.stringify(body),
+    }),
+    onSuccess: (_data, { label }) => {
+      setActionError("");
+      setNotice(label || "User updated.");
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (e) => { setNotice(""); setActionError(e.message); },
+  });
+
+  const visibleUsers = (users.data || []).filter((u) =>
+    `${u.name} ${u.email} ${u.role}`.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <>
+      <PageHead title="Admin" subtitle="Manage users, roles, blocking and payments." />
+      {actionError && <div className="mb-6"><Notice tone="error">{actionError}</Notice></div>}
+      {notice && <div className="mb-6"><Notice tone="success">{notice}</Notice></div>}
+
+      <Fade>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+                    {/* ===== Users Section: role change + block/unblock ===== */}
+      <h2 className="text-2xl font-bold">Users</h2>
+          <label className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+            <span className="sr-only">Search users</span>
+            <input value={search} onChange={(e) => setSearch(e.target.value)}
+                   placeholder="Search name, email, role…" className="input w-64 !py-2.5 !pl-10" />
+          </label>
+        </div>
+
+        {users.isPending ? <Loading label="Loading users…" />
+          : users.isError ? <ErrorState message={users.error.message} onRetry={users.refetch} />
+          : visibleUsers.length === 0 ? (
+            <Empty title="No users found" text="Try a different search." />
+          ) : (
+            <div className="card overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-white/10 text-sm text-white/50">
+                    <th className="px-5 py-4 font-medium">User</th>
+                    <th className="px-5 py-4 font-medium">Role</th>
+                    <th className="px-5 py-4 font-medium">Status</th>
+                    <th className="px-5 py-4 text-right font-medium">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleUsers.map((u) => {
+                    const isSelf = String(u._id) === String(user.id);
+                    return (
+                      <tr key={u._id} className="border-b border-white/5 last:border-0">
+                        <td className="px-5 py-4">
+                          <span className="block font-semibold">
+                            {u.name}{isSelf && <span className="muted font-normal"> (you)</span>}
+                          </span>
+                          <span className="muted text-sm">{u.email}</span>
+                        </td>
+                        <td className="px-5 py-4">
+                          <label>
+                            <span className="sr-only">Role for {u.name}</span>
+                            <select value={u.role} disabled={isSelf || updateUser.isPending}
+                                    className="input w-auto !py-2 disabled:opacity-50"
+                                    onChange={(e) => updateUser.mutate({
+                                      id: u._id,
+                                      body: { role: e.target.value },
+                                      label: `${u.name} is now a ${e.target.value}.`,
+                                    })}>
+                              <option value="player">Player</option>
+                              <option value="owner">Owner</option>
+                              <option value="admin">Admin</option>
+                            </select>
+                          </label>
+                        </td>
+                        <td className="px-5 py-4">
+                          {u.isBlocked
+                            ? <span className="badge bg-red-400/15 text-red-300">Blocked</span>
+                            : <span className="badge bg-lime-glow/15 text-lime-glow">Active</span>}
+                        </td>
+                        <td className="px-5 py-4 text-right">
+                          <button disabled={isSelf || updateUser.isPending}
+                                  className={`btn-outline btn-sm ${u.isBlocked ? "" : "btn-danger"}`}
+                                  onClick={() => {
+                                    const verb = u.isBlocked ? "Unblock" : "Block";
+                                    if (confirm(`${verb} ${u.name}?`)) {
+                                      updateUser.mutate({
+                                        id: u._id,
+                                        body: { isBlocked: !u.isBlocked },
+                                        label: `${u.name} ${u.isBlocked ? "unblocked" : "blocked"}.`,
+                                      });
+                                    }
+                                  }}>
+                            <Ban className="h-4 w-4" /> {u.isBlocked ? "Unblock" : "Block"}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+      </Fade>
+
+      <Fade className="mt-14">
+        <h2 className="mb-5 text-2xl font-bold">Payments</h2>
+        {payments.isPending ? <Loading label="Loading payments…" />
+          : payments.isError ? <ErrorState message={payments.error.message} onRetry={payments.refetch} />
+          : payments.data.length === 0 ? (
+            <Empty title="No payments yet" text="Paid bookings will appear here." />
+          ) : (
+            <div className="card overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-white/10 text-sm text-white/50">
+                    <th className="px-5 py-4 font-medium">Turf</th>
+                    <th className="px-5 py-4 font-medium">Player</th>
+                    <th className="px-5 py-4 font-medium">Amount</th>
+                    <th className="px-5 py-4 font-medium">Payment</th>
+                    <th className="px-5 py-4 font-medium">Payment ID</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {payments.data.map((p) => (
+                    <tr key={p._id} className="border-b border-white/5 last:border-0">
+                      <td className="px-5 py-4 font-semibold">{p.turf?.name || "—"}</td>
+                      <td className="px-5 py-4">
+                        {p.player?.name || "—"}
+                        {p.player?.email && <span className="muted block text-sm">{p.player.email}</span>}
+                      </td>
+                      <td className="px-5 py-4 font-semibold">{money(p.totalPrice)}</td>
+                      <td className="px-5 py-4"><StatusBadge value={p.paymentStatus} /></td>
+                      <td className="muted max-w-[180px] truncate px-5 py-4 text-sm" title={p.paymentId}>
+                        {p.paymentId || "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+      </Fade>
+    </>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <div className="wrap py-12 sm:py-16">
+      <AuthGate roles={["admin"]}>{(user) => <Admin user={user} />}</AuthGate>
+    </div>
+  );
+}
