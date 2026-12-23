@@ -22,7 +22,10 @@ export default function BookingCard({ booking, showPlayer = false, children }) {
         </div>
         <div className="flex gap-2">
           <StatusBadge value={booking.status} />
-          <StatusBadge value={booking.paymentStatus} />
+          {/* Avoid duplicate badges (e.g. status "paid" + paymentStatus "paid") */}
+          {booking.paymentStatus && booking.paymentStatus !== booking.status && (
+            <StatusBadge value={booking.paymentStatus} />
+          )}
         </div>
       </div>
       <div className="muted mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-sm">

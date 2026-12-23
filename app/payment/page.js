@@ -25,11 +25,15 @@ function Payment() {
   const queryClient = useQueryClient();
   const [paidDemo, setPaidDemo] = useState(false);
 
-  // No GET /bookings/:id on the API, so find it in the player's history.
+  // Fetch this booking directly. (Previously this searched the cached
+  // ["my-bookings"] list, which could be stale right after booking and
+  // wrongly showed "Booking not found" until a reload.)
   const { data: booking, isPending, isError, error, refetch } = useQuery({
-    queryKey: ["my-bookings"],
-    queryFn: async () => (await api("/bookings/mine")).bookings,
-    select: (bookings) => bookings.find((b) => b._id === bookingId) || null,
+    queryKey: ["booking", bookingId],
+    queryFn: async () => (await api(`/bookings/${bookingId}`)).booking,
+    enabled: !!bookingId,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const pay = useMutation({
@@ -39,6 +43,7 @@ function Payment() {
     onSuccess: (data) => {
       if (data.url) { window.location.href = data.url; return; } // Stripe Checkout
       queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["booking", bookingId] });
       setPaidDemo(true); // demo/mock payment succeeded
     },
   });
