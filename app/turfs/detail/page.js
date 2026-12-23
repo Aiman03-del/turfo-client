@@ -2,7 +2,7 @@
 // ============================================================
 // Turf details: info + sticky booking box (date/time/duration)
 // ============================================================
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -39,7 +39,9 @@ function TurfDetails() {
   const [date, setDate] = useState(() => localISODate(new Date()));
   const [startHour, setStartHour] = useState(18);
   const [duration, setDuration] = useState(1);
-  const user = typeof window === "undefined" ? null : getSavedUser();
+  const [user, setUser] = useState(null);
+  const [localError, setLocalError] = useState("");
+  useEffect(() => { setUser(getSavedUser()); }, []);
 
   const { data: turf, isPending, isError, error, refetch } = useQuery({
     queryKey: ["turf", id],
@@ -81,12 +83,21 @@ function TurfDetails() {
 
   const total = Math.round(turf.pricePerHour * duration);
   const chip = (active) =>
-    `rounded-xl border px-3 py-2.5 text-sm font-medium transition ${
+    `min-h-11 cursor-pointer touch-manipulation rounded-xl border px-3 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-35 ${
       active
         ? "border-lime-glow bg-lime-glow font-bold text-pitch-950"
         : "border-white/15 text-white/80 hover:border-lime-glow/60 hover:text-white"}`;
 
+  const isPastSlot = (d, h) => {
+    const now = new Date();
+    return d === localISODate(now) && h <= now.getHours();
+  };
   const onBook = () => {
+    setLocalError("");
+    if (isPastSlot(date, startHour)) {
+      setLocalError("That time has already passed today. Please pick a later time or another date.");
+      return;
+    }
     if (!getSavedUser()) { router.push(`/login?next=${encodeURIComponent(`/turfs/detail?id=${id}`)}`); return; }
     book.mutate();
   };
@@ -127,7 +138,7 @@ function TurfDetails() {
 
                 {/* ===== Booking Box Section: sticky date/time/duration picker ===== */}
       {/* Sticky booking box */}
-        <Fade delay={0.08} className="lg:sticky lg:top-24">
+        <div className="relative z-10 lg:sticky lg:top-24">
           <Card className="p-6 sm:p-7">
             <p>
               <span className="text-3xl font-extrabold">{money(turf.pricePerHour)}</span>
@@ -139,7 +150,7 @@ function TurfDetails() {
               {days.map((d) => {
                 const value = localISODate(d);
                 return (
-                  <button key={value} type="button" onClick={() => setDate(value)}
+                  <button key={value} type="button" onClick={() => { setDate(value); setLocalError(""); }}
                           aria-pressed={date === value} className={`${chip(date === value)} !px-1 text-center`}>
                     <span className="block text-[11px] uppercase">
                       {d.toLocaleDateString("en-GB", { weekday: "short" })}
@@ -150,13 +161,14 @@ function TurfDetails() {
               })}
             </div>
             <Input type="date" value={date} min={localISODate(new Date())}
-                   onChange={(e) => e.target.value && setDate(e.target.value)}
+                   onChange={(e) => { if (e.target.value) { setDate(e.target.value); setLocalError(""); } }}
                    className="mt-3" aria-label="Pick another date" />
 
             <Label className="mt-6">Start time</Label>
             <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-4">
               {START_HOURS.map((h) => (
-                <button key={h} type="button" onClick={() => setStartHour(h)}
+                <button key={h} type="button" disabled={isPastSlot(date, h)}
+                        onClick={() => { setStartHour(h); setLocalError(""); }}
                         aria-pressed={startHour === h} className={chip(startHour === h)}>
                   {prettyTime(`${String(h).padStart(2, "0")}:00`).replace(":00", "")}
                 </button>
@@ -166,7 +178,7 @@ function TurfDetails() {
             <Label className="mt-6">Duration</Label>
             <div className="grid grid-cols-4 gap-1.5">
               {DURATIONS.map((d) => (
-                <button key={d} type="button" onClick={() => setDuration(d)}
+                <button key={d} type="button" onClick={() => { setDuration(d); setLocalError(""); }}
                         aria-pressed={duration === d} className={chip(duration === d)}>
                   {d} hr
                 </button>
@@ -183,6 +195,10 @@ function TurfDetails() {
               </p>
             </div>
 
+            <p className="muted mt-4 text-sm" aria-live="polite">
+              Selected: {date} at {prettyTime(`${String(startHour).padStart(2, "0")}:00`)} for {duration} hour{duration > 1 ? "s" : ""}
+            </p>
+            {localError && <div className="mt-4"><Notice tone="error">{localError}</Notice></div>}
             {book.isError && <div className="mt-4"><Notice tone="error">{book.error.message}</Notice></div>}
             {user?.role === "owner" && (
               <div className="mt-4">
@@ -190,7 +206,7 @@ function TurfDetails() {
               </div>
             )}
 
-            <Button onClick={onBook} disabled={book.isPending || user?.role === "owner"}
+            <Button type="button" onClick={onBook} disabled={book.isPending || user?.role === "owner"}
                     className="mt-6 w-full py-4 text-base">
               {book.isPending
                 ? <><LoaderCircle className="h-5 w-5 animate-spin" /> Booking…</>
@@ -201,7 +217,7 @@ function TurfDetails() {
               Slot is locked for you — no double booking.
             </p>
           </Card>
-        </Fade>
+        </div>
       </div>
     </div>
   );
