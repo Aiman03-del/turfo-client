@@ -49,13 +49,9 @@ export default function GoogleButton({ next, onError }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clientId, next]);
 
-  if (!clientId || failed) {
-    return (
-      <Button variant="outline" type="button" disabled className="w-full"
-              title="Set NEXT_PUBLIC_GOOGLE_CLIENT_ID to enable Google login">
-        Continue with Google{failed ? " (failed to load)" : " (not configured yet)"}
-      </Button>
-    );
+  if (!clientId) return null; // never show a developer placeholder to users
+  if (failed) {
+    return <p className="text-center text-sm text-white/55">Google sign-in is unavailable right now. Please use email and password.</p>;
   }
   return <div ref={ref} className="flex justify-center [&>div]:max-w-full" />;
 }

@@ -39,7 +39,7 @@ export default function TurfCard({ turf }) {
       <div className="relative">
         <TurfVisual turf={turf} />
         <Badge className="absolute left-4 top-4 bg-pitch-950/70 text-lime-glow">
-          {turf.sport}
+          {turf.sport === "both" ? "Football & cricket" : turf.sport}
         </Badge>
         {turf.isActive === false && (
           <Badge variant="danger" className="absolute right-4 top-4">Inactive</Badge>

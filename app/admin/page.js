@@ -53,7 +53,7 @@ function Admin({ user }) {
   return (
     <>
       {confirmDialog}
-      <PageHead title="Admin" subtitle="Manage users, roles, blocking and payments." />
+      <PageHead title="Admin" subtitle="Manage users, roles, blocked accounts and payments." />
       {actionError && <div className="mb-6"><Notice tone="error">{actionError}</Notice></div>}
       {notice && <div className="mb-6"><Notice tone="success">{notice}</Notice></div>}
 
@@ -104,7 +104,7 @@ function Admin({ user }) {
                                     onValueChange={(role) => updateUser.mutate({
                                       id: u._id,
                                       body: { role },
-                                      label: `${u.name} is now a ${role}.`,
+                                      label: `${u.name}’s role is now ${role[0].toUpperCase() + role.slice(1)}.` ,
                                     })}
                                     options={[
                                       { value: "player", label: "Player" },

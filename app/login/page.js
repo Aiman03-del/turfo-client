@@ -34,8 +34,9 @@ function LoginForm() {
   const router = useRouter();
   const next = useSearchParams().get("next");
   const [googleError, setGoogleError] = useState("");
+  const [demoRole, setDemoRole] = useState("");
   const {
-    register, handleSubmit, setError, setValue,
+    register, handleSubmit, setError, setValue, clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) });
 
@@ -53,7 +54,7 @@ function LoginForm() {
         <h1 className="text-center text-4xl font-extrabold tracking-tight">
           Welcome <span className="text-lime-glow">back.</span>
         </h1>
-        <p className="muted mt-3 text-center">Sign in to book your next game.</p>
+        <p className="muted mt-3 text-center">Sign in to manage your bookings and turfs.</p>
 
         <Card as="form" onSubmit={handleSubmit(submit)} noValidate className="mt-10 grid gap-5 p-6 sm:p-8">
           <div>
@@ -72,7 +73,7 @@ function LoginForm() {
             <Notice tone="error">{errors.root?.message || googleError}</Notice>
           )}
           <Button className="w-full" disabled={isSubmitting}>
-            {isSubmitting && <LoaderCircle className="h-4 w-4 animate-spin" />} Sign in
+            {isSubmitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Signing in…</> : "Sign in"}
           </Button>
           <div className="flex items-center gap-3 text-xs text-white/40">
             <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
@@ -88,13 +89,15 @@ function LoginForm() {
           </Link>
         </p>
 
-        <div className="mt-8 text-center">
-          <p className="text-xs uppercase tracking-wider text-white/40">Demo accounts — tap to fill</p>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
+        <div className="mt-8 rounded-3xl border border-white/10 bg-white/[0.03] p-5 text-center">
+          <p className="text-sm font-semibold">Reviewer demo accounts</p>
+          <p className="muted mt-1 text-xs">Select a role to autofill the form, then choose Sign in.</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
             {DEMO.map(([role, email, password]) => (
-              <Button variant="outline" size="sm" key={role} type="button" 
-                      onClick={() => { setValue("email", email); setValue("password", password); }}>
-                {role}
+              <Button variant={demoRole === role ? "default" : "outline"} size="sm" key={role} type="button"
+                      aria-pressed={demoRole === role}
+                      onClick={() => { setDemoRole(role); clearErrors("root"); setGoogleError(""); setValue("email", email); setValue("password", password); }}>
+                {role} demo
               </Button>
             ))}
           </div>

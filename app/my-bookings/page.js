@@ -75,6 +75,9 @@ function MyBookings() {
           {confirmState} If you were charged, wait a moment and refresh this page.
         </Notice></div>
       )}
+      {paid === "1" && !sessionId && <div className="mb-6"><Notice>
+        Payment status is being verified. Refresh this page in a moment to see the latest status.
+      </Notice></div>}
       {paid === "0" && <div className="mb-6"><Notice>
         Payment was cancelled. Your booking is saved — you can pay any time below.
       </Notice></div>}

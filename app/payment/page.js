@@ -70,7 +70,7 @@ function Payment() {
   return (
     <Fade className="mx-auto max-w-lg">
       <ol className="mb-10 flex items-center justify-center gap-2 text-sm" aria-label="Booking progress">
-        {["Book", "Pay", "Play"].map((step, i) => (
+        {["Book", "Pay", "Confirmed"].map((step, i) => (
           <li key={step} className="flex items-center gap-2">
             <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${
               i === 0 || (i === 1 && alreadyPaid)
@@ -95,7 +95,7 @@ function Payment() {
 
       <Card className="mt-10 p-6 sm:p-8">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-xl font-bold">{booking.turf?.name || "Turf"}</h2>
+          <h2 className="text-xl font-bold">{booking.turf?.name || "Booking details"}</h2>
           <StatusBadge value={booking.status} />
         </div>
         <dl className="muted mt-5 space-y-2.5 text-[15px]">
@@ -120,7 +120,7 @@ function Payment() {
         {pay.isError && <div className="mt-5"><Notice tone="error">{pay.error.message}</Notice></div>}
         {paidDemo && (
           <div className="mt-5">
-            <Notice tone="success">Demo payment successful (Stripe is not configured on the server yet).</Notice>
+            <Notice tone="success">Sandbox payment completed. No real charge was made.</Notice>
           </div>
         )}
 
@@ -136,12 +136,12 @@ function Payment() {
                 : <><CreditCard className="h-5 w-5" /> Pay {money(booking.totalPrice)}</>}
             </Button>
             <p className="muted mt-4 text-center text-xs">
-              Secure payment via Stripe Checkout when configured;
-              otherwise this runs as a demo payment. Test card: 4242 4242 4242 4242.
+              Sandbox checkout — use Stripe test card 4242 4242 4242 4242
+              (any future expiry and CVC). No real charge will be made.
             </p>
             <button onClick={() => router.push("/my-bookings")}
                     className="muted mt-3 w-full text-center text-sm hover:text-lime-glow">
-              Pay later from My Bookings
+              Pay later from My bookings
             </button>
           </>
         )}

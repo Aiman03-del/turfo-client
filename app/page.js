@@ -77,11 +77,11 @@ export default function HomePage() {
             </Badge>
             <h1 className="mx-auto mt-7 max-w-3xl text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl">
               Find your perfect{" "}
-              <span className="text-lime-glow">Turf.</span>
+              <span className="text-lime-glow">turf.</span>
               <br />Play more.
             </h1>
             <p className="muted mx-auto mt-6 max-w-xl text-lg">
-              See real turfs, pick an exact time slot, and pay online.
+              Browse available turfs, pick an exact time slot, and pay online.
               No phone calls, no double booking — just game time.
             </p>
           </Fade>
@@ -97,13 +97,13 @@ export default function HomePage() {
               <label className="flex items-center gap-2 px-3">
                 <Search className="h-5 w-5 shrink-0 text-lime-glow" />
                 <span className="sr-only">Search turf name</span>
-                <input value={q} onChange={resetPage(setQ)} placeholder="Search turf name"
+                <input value={q} onChange={resetPage(setQ)} placeholder="Search by turf name"
                        className="w-full bg-transparent py-2.5 outline-none placeholder:text-white/40" />
               </label>
               <label className="flex items-center gap-2 border-white/10 px-3 sm:border-l">
                 <MapPin className="h-5 w-5 shrink-0 text-lime-glow" />
                 <span className="sr-only">Location</span>
-                <input value={location} onChange={resetPage(setLocation)} placeholder="Location"
+                <input value={location} onChange={resetPage(setLocation)} placeholder="Area or location"
                        className="w-full bg-transparent py-2.5 outline-none placeholder:text-white/40" />
               </label>
               <label>
@@ -115,13 +115,13 @@ export default function HomePage() {
                           { value: "all", label: "All sports" },
                           { value: "football", label: "Football" },
                           { value: "cricket", label: "Cricket" },
-                          { value: "both", label: "Both" },
+                          { value: "both", label: "Football & cricket" },
                         ]} />
               </label>
-              <Button ><Search className="h-4 w-4" /> Search</Button>
+              <Button type="submit"><Search className="h-4 w-4" /> Show turfs</Button>
             </Card>
             <p className="muted mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
-              <span className="inline-flex items-center gap-1.5"><CalendarCheck className="h-4 w-4 text-lime-glow" /> Instant booking</span>
+              <span className="inline-flex items-center gap-1.5"><CalendarCheck className="h-4 w-4 text-lime-glow" /> Book in minutes</span>
               <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-lime-glow" /> No double booking</span>
               <span className="inline-flex items-center gap-1.5"><CreditCard className="h-4 w-4 text-lime-glow" /> Pay online</span>
             </p>
@@ -133,9 +133,9 @@ export default function HomePage() {
       <section id="turfs" className="wrap scroll-mt-24 pb-8 pt-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight">Turfs near you</h2>
+            <h2 className="text-3xl font-bold tracking-tight">Available turfs</h2>
             <p className="muted mt-1">
-              {data ? `${data.total} turf${data.total === 1 ? "" : "s"} available` : "Loading turfs…"}
+              {isError ? "Couldn’t load turfs" : data ? `${data.total} turf${data.total === 1 ? "" : "s"} available` : "Loading turfs…"}
               {isFetching && !isPending ? " · updating…" : ""}
             </p>
           </div>
@@ -161,13 +161,13 @@ export default function HomePage() {
         </div>
 
         {isPending ? (
-          <SkeletonCards />
+          <SkeletonCards count={9} />
         ) : isError ? (
           <ErrorState message={error.message} onRetry={refetch} />
         ) : data.turfs.length === 0 ? (
           <Empty
-            title="No turfs match your search"
-            text="Try a different name, location or price — or clear the filters to see everything."
+            title={hasFilters ? "No turfs match your filters" : "No turfs listed yet"}
+            text={hasFilters ? "Try a different name, area or price — or clear the filters to see everything." : "New turfs will appear here once owners list them."}
             action={hasFilters && <Button onClick={clearFilters} >Clear filters</Button>}
           />
         ) : (
@@ -184,7 +184,7 @@ export default function HomePage() {
           <nav className="mt-12 flex items-center justify-center gap-4" aria-label="Turf pages">
             <Button variant="outline" size="sm"  disabled={page <= 1}
                     onClick={() => setPage(page - 1)}>
-              <ChevronLeft className="h-4 w-4" /> Prev
+              <ChevronLeft className="h-4 w-4" /> Previous
             </Button>
             <span className="muted text-sm">Page {page} of {data.totalPages}</span>
             <Button variant="outline" size="sm"  disabled={page >= data.totalPages}
@@ -201,7 +201,7 @@ export default function HomePage() {
         <div className="mx-auto mt-10 grid max-w-4xl gap-6 text-center sm:grid-cols-3">
           {[
             [Search, "Find a turf", "Search by name, area, sport or price."],
-            [CalendarCheck, "Pick your slot", "Choose a date and time. Taken slots are blocked."],
+            [CalendarCheck, "Pick your slot", "Choose a date and time. Unavailable times are blocked before you book."],
             [CreditCard, "Pay & play", "Pay online, the owner approves, you play."],
           ].map(([Icon, title, text], i) => (
             <Fade key={title} delay={i * 0.08}>
@@ -228,8 +228,8 @@ export default function HomePage() {
               Reach players near you, approve bookings from your dashboard,
               and never double-book a slot again.
             </p>
-            <Button asChild className="mt-7"><Link href="/register" >
-              Become a partner <ArrowRight className="h-4 w-4" />
+            <Button asChild className="mt-7"><Link href="/register?role=owner" >
+              List your turf <ArrowRight className="h-4 w-4" />
             </Link></Button>
           </div>
         </Fade>

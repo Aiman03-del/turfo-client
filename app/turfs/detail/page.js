@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, LoaderCircle, MapPin, ShieldCheck, User } from "lucide-react";
 import { api, getSavedUser } from "@/lib/api";
-import { money, prettyTime } from "@/lib/format";
+import { money, prettyDate, prettyTime } from "@/lib/format";
 import { TurfVisual } from "@/components/turf/TurfCard";
 import { ErrorState, Fade, Loading, Notice } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
@@ -113,7 +113,7 @@ function TurfDetails() {
           <div className="relative overflow-hidden rounded-[2rem] border border-white/10">
             <TurfVisual turf={turf} className="h-72 sm:h-96" />
             <Badge className="absolute left-5 top-5 bg-pitch-950/70 text-lime-glow">
-              {turf.sport}
+              {turf.sport === "both" ? "Football & cricket" : turf.sport}
             </Badge>
           </div>
 
@@ -124,7 +124,7 @@ function TurfDetails() {
             </span>
             {turf.owner?.name && (
               <span className="inline-flex items-center gap-1.5">
-                <User className="h-4 w-4 text-lime-glow" /> Hosted by {turf.owner.name}
+                <User className="h-4 w-4 text-lime-glow" /> Listed by {turf.owner.name}
               </span>
             )}
           </p>
@@ -142,7 +142,7 @@ function TurfDetails() {
           <Card className="p-6 sm:p-7">
             <p>
               <span className="text-3xl font-extrabold">{money(turf.pricePerHour)}</span>
-              <span className="muted"> / hour</span>
+              <span className="muted"> /hour</span>
             </p>
 
             <Label className="mt-7">Select date</Label>
@@ -196,7 +196,7 @@ function TurfDetails() {
             </div>
 
             <p className="muted mt-4 text-sm" aria-live="polite">
-              Selected: {date} at {prettyTime(`${String(startHour).padStart(2, "0")}:00`)} for {duration} hour{duration > 1 ? "s" : ""}
+              Selected: {prettyDate(date)} at {prettyTime(`${String(startHour).padStart(2, "0")}:00`)} for {duration} hour{duration > 1 ? "s" : ""}
             </p>
             {localError && <div className="mt-4"><Notice tone="error">{localError}</Notice></div>}
             {book.isError && <div className="mt-4"><Notice tone="error">{book.error.message}</Notice></div>}
@@ -210,11 +210,11 @@ function TurfDetails() {
                     className="mt-6 w-full py-4 text-base">
               {book.isPending
                 ? <><LoaderCircle className="h-5 w-5 animate-spin" /> Booking…</>
-                : <>{user ? "Book this turf" : "Sign in to book"} <ArrowRight className="h-5 w-5" /></>}
+                : <>{user?.role === "owner" ? "Owner accounts can’t book" : user ? "Continue to payment" : "Sign in to book"} <ArrowRight className="h-5 w-5" /></>}
             </Button>
             <p className="muted mt-4 flex items-center justify-center gap-1.5 text-center text-xs">
               <ShieldCheck className="h-4 w-4 text-lime-glow" />
-              Slot is locked for you — no double booking.
+              Your slot is reserved once booking and payment are complete.
             </p>
           </Card>
         </div>

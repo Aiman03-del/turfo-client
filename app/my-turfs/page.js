@@ -75,7 +75,7 @@ function MyTurfs() {
                   <div className="p-5">
                     <h3 className="truncate text-lg font-bold">{turf.name}</h3>
                     <p className="muted mt-1 flex items-center gap-1.5 text-sm">
-                      <MapPin className="h-4 w-4 text-lime-glow" /> {turf.location} · {turf.sport}
+                      <MapPin className="h-4 w-4 text-lime-glow" /> {turf.location} · {turf.sport === "both" ? "Football & cricket" : turf.sport[0].toUpperCase() + turf.sport.slice(1)}
                     </p>
                     <p className="mt-3">
                       <span className="text-xl font-extrabold">{money(turf.pricePerHour)}</span>

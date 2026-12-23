@@ -106,7 +106,8 @@ const STATUS_VARIANTS = {
 };
 
 export function StatusBadge({ value }) {
-  return <Badge variant={STATUS_VARIANTS[value] || "default"}>{value}</Badge>;
+  const key = String(value).replace(/^Payment: /, "");
+  return <Badge variant={STATUS_VARIANTS[key] || "default"}>{value}</Badge>;
 }
 
 // ===== Notice banner: info / error / success =====

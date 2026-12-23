@@ -31,7 +31,7 @@ import { Card } from "@/components/ui/card";
   owner: [
     ["myTurfs", "My turfs", Goal, (v) => v],
     ["totalBookings", "Total bookings", Ticket, (v) => v],
-    ["pendingApprovals", "Waiting approval", CalendarCheck, (v) => v],
+    ["pendingApprovals", "Awaiting approval", CalendarCheck, (v) => v],
     ["earnings", "Earnings", Banknote, money],
   ],
   admin: [
@@ -95,7 +95,7 @@ function Dashboard({ user }) {
         <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
           {greeting}, <span className="text-lime-glow">{firstName}.</span>
         </h1>
-        <p className="muted mt-3 text-lg">Here&apos;s what&apos;s happening on your turf.</p>
+        <p className="muted mt-3 text-lg">Here&apos;s what&apos;s happening with your bookings and turfs.</p>
       </Fade>
 
       {stats.isPending ? <Loading label="Loading your stats…" />

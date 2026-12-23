@@ -68,15 +68,16 @@ export default function TurfForm({ initial, submitLabel, onSubmit }) {
                     options={[
                       { value: "football", label: "Football" },
                       { value: "cricket", label: "Cricket" },
-                      { value: "both", label: "Both" },
+                      { value: "both", label: "Football & cricket" },
                     ]} />
           )} />
         </div>
       </div>
       <div>
-        <Label  htmlFor="description">Description</Label>
-        <Textarea id="description" rows={3}  placeholder="Floodlit 7-a-side turf…"
+        <Label  htmlFor="description">Description <span className="muted">(optional, max 600 characters)</span></Label>
+        <Textarea id="description" rows={3} maxLength={600} placeholder="Floodlit 7-a-side turf…"
                   {...register("description")} />
+        {errors.description && <FieldError >{errors.description.message}</FieldError>}
       </div>
       <div>
         <Label  htmlFor="imageUrl">Image URL <span className="muted">(optional)</span></Label>
@@ -89,7 +90,7 @@ export default function TurfForm({ initial, submitLabel, onSubmit }) {
       </label>
       {errors.root && <Notice tone="error">{errors.root.message}</Notice>}
       <Button className="w-full" disabled={isSubmitting}>
-        {isSubmitting && <LoaderCircle className="h-4 w-4 animate-spin" />} {submitLabel}
+        {isSubmitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Saving…</> : submitLabel}
       </Button>
     </Card>
   );

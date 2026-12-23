@@ -32,8 +32,8 @@ export default function AuthGate({ roles, children }) {
   if (roles && !roles.includes(user.role)) {
     return (
       <Card className="mx-auto max-w-md px-6 py-14 text-center">
-        <p className="text-lg font-semibold">This page is for {roles.join(" / ")} accounts</p>
-        <p className="mt-2 text-neutral-500">You are signed in as a {user.role}.</p>
+        <p className="text-lg font-semibold">This page isn’t available for your account</p>
+        <p className="muted mt-2">You are signed in as {user.role === "owner" ? "a turf owner" : `a ${user.role}`}.</p>
         <Button asChild className="mt-6"><Link href="/dashboard" >Go to my dashboard</Link></Button>
       </Card>
     );

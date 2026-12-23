@@ -31,7 +31,7 @@ export default function Navbar() {
     };
   }, [pathname]);
 
-  const logout = () => { clearAuth(); router.push("/"); };
+  const logout = () => { setOpen(false); clearAuth(); router.push("/"); };
 
   const links = [
     { href: "/", label: "Find Turf" },
@@ -69,7 +69,7 @@ export default function Navbar() {
                 {user.name} <Badge className="ml-1">{user.role}</Badge>
               </span>
               <Button variant="outline" size="sm" onClick={logout} >
-                <LogOut className="h-4 w-4" /> Logout
+                <LogOut className="h-4 w-4" /> Log out
               </Button>
             </>
           ) : (
@@ -101,7 +101,7 @@ export default function Navbar() {
               ))}
               {user ? (
                 <button onClick={logout} className="rounded-xl px-3 py-2.5 text-left text-white/85 hover:bg-white/5">
-                  Logout ({user.name} · {user.role})
+                  Log out ({user.name} · {user.role})
                 </button>
               ) : (
                 <>

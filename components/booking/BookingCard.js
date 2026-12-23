@@ -24,7 +24,7 @@ export default function BookingCard({ booking, showPlayer = false, children }) {
           <StatusBadge value={booking.status} />
           {/* Avoid duplicate badges (e.g. status "paid" + paymentStatus "paid") */}
           {booking.paymentStatus && booking.paymentStatus !== booking.status && (
-            <StatusBadge value={booking.paymentStatus} />
+            <StatusBadge value={`Payment: ${booking.paymentStatus}`} />
           )}
         </div>
       </div>

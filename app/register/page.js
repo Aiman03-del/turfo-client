@@ -18,7 +18,7 @@ import { FieldError, Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 
 const schema = z.object({
-  name: z.string().trim().min(2, "Enter your name"),
+  name: z.string().trim().min(2, "Name must be at least 2 characters"),
   email: z.string().trim().email("Enter a valid email"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   role: z.enum(["player", "owner"]),
@@ -27,12 +27,14 @@ const schema = z.object({
 // Register as player or owner. Admin accounts are created by seed/admin only.
 function RegisterForm() {
   const router = useRouter();
-  const next = useSearchParams().get("next");
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next");
+  const initialRole = searchParams.get("role") === "owner" ? "owner" : "player";
   const [googleError, setGoogleError] = useState("");
   const {
     register, handleSubmit, setError, watch, setValue,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema), defaultValues: { role: "player" } });
+  } = useForm({ resolver: zodResolver(schema), defaultValues: { role: initialRole } });
   const role = watch("role");
 
   const submit = async (values) => {
@@ -61,7 +63,7 @@ function RegisterForm() {
                           role === value
                             ? "border-lime-glow bg-lime-glow/10"
                             : "border-white/15 hover:border-white/35"}`}>
-                  <span className="block font-bold">{title}</span>
+                  <span className="block font-bold">{title}{role === value ? " ✓" : ""}</span>
                   <span className="muted text-sm">{text}</span>
                 </button>
               )
@@ -89,13 +91,19 @@ function RegisterForm() {
             <Notice tone="error">{errors.root?.message || googleError}</Notice>
           )}
           <Button className="w-full" disabled={isSubmitting}>
-            {isSubmitting && <LoaderCircle className="h-4 w-4 animate-spin" />} Create account
+            {isSubmitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Creating account…</> : "Create account"}
           </Button>
           <div className="flex items-center gap-3 text-xs text-white/40">
             <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
           </div>
-          <GoogleButton next={next} onError={setGoogleError} />
-          <p className="muted text-center text-xs">Google sign-up creates a player account.</p>
+          {role === "player" ? (
+            <>
+              <p className="muted text-center text-xs">Google sign-up creates a player account.</p>
+              <GoogleButton next={next} onError={setGoogleError} />
+            </>
+          ) : (
+            <p className="muted text-center text-xs">Turf owner accounts are created with email and password above.</p>
+          )}
         </Card>
 
         <p className="muted mt-6 text-center text-sm">
