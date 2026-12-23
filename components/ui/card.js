@@ -4,11 +4,15 @@
 // / CardFooter — compose only the pieces a page needs.
 // ============================================================
 import { forwardRef } from "react";
+import { Slot } from "./slot";
 import { cn } from "@/lib/utils";
 
-const Card = forwardRef(function Card({ className, ...props }, ref) {
+// Card renders a <div> by default; `as` picks another element
+// (form/article) and `asChild` styles a child such as <Link>.
+const Card = forwardRef(function Card({ className, as: Tag = "div", asChild = false, ...props }, ref) {
+  const Comp = asChild ? Slot : Tag;
   return (
-    <div
+    <Comp
       ref={ref}
       className={cn("rounded-3xl border border-white/10 bg-pitch-900", className)}
       {...props}

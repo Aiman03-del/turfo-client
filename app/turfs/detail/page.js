@@ -9,8 +9,13 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, LoaderCircle, MapPin, ShieldCheck, User } from "lucide-react";
 import { api, getSavedUser } from "@/lib/api";
 import { money, prettyTime } from "@/lib/format";
-import { TurfVisual } from "@/components/TurfCard";
+import { TurfVisual } from "@/components/turf/TurfCard";
 import { ErrorState, Fade, Loading, Notice } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 
 const localISODate = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -59,7 +64,7 @@ function TurfDetails() {
     return (
       <div className="wrap py-16">
         <ErrorState message="No turf was selected." />
-        <p className="mt-6 text-center"><Link href="/" className="btn-outline">Back to turfs</Link></p>
+        <p className="mt-6 text-center"><Button asChild variant="outline"><Link href="/" >Back to turfs</Link></Button></p>
       </div>
     );
   }
@@ -69,7 +74,7 @@ function TurfDetails() {
       <div className="wrap py-16">
         <ErrorState message={error.status === 404 ? "This turf was not found." : error.message}
                     onRetry={error.status === 404 ? undefined : refetch} />
-        <p className="mt-6 text-center"><Link href="/" className="btn-outline">Back to turfs</Link></p>
+        <p className="mt-6 text-center"><Button asChild variant="outline"><Link href="/" >Back to turfs</Link></Button></p>
       </div>
     );
   }
@@ -96,9 +101,9 @@ function TurfDetails() {
         <Fade>
           <div className="relative overflow-hidden rounded-[2rem] border border-white/10">
             <TurfVisual turf={turf} className="h-72 sm:h-96" />
-            <span className="badge absolute left-5 top-5 bg-pitch-950/70 text-lime-glow">
+            <Badge className="absolute left-5 top-5 bg-pitch-950/70 text-lime-glow">
               {turf.sport}
-            </span>
+            </Badge>
           </div>
 
           <h1 className="mt-8 text-4xl font-extrabold tracking-tight">{turf.name}</h1>
@@ -123,13 +128,13 @@ function TurfDetails() {
                 {/* ===== Booking Box Section: sticky date/time/duration picker ===== */}
       {/* Sticky booking box */}
         <Fade delay={0.08} className="lg:sticky lg:top-24">
-          <div className="card p-6 sm:p-7">
+          <Card className="p-6 sm:p-7">
             <p>
               <span className="text-3xl font-extrabold">{money(turf.pricePerHour)}</span>
               <span className="muted"> / hour</span>
             </p>
 
-            <p className="label mt-7">Select date</p>
+            <Label className="mt-7">Select date</Label>
             <div className="grid grid-cols-7 gap-1.5">
               {days.map((d) => {
                 const value = localISODate(d);
@@ -144,11 +149,11 @@ function TurfDetails() {
                 );
               })}
             </div>
-            <input type="date" value={date} min={localISODate(new Date())}
+            <Input type="date" value={date} min={localISODate(new Date())}
                    onChange={(e) => e.target.value && setDate(e.target.value)}
-                   className="input mt-3" aria-label="Pick another date" />
+                   className="mt-3" aria-label="Pick another date" />
 
-            <p className="label mt-6">Start time</p>
+            <Label className="mt-6">Start time</Label>
             <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-4">
               {START_HOURS.map((h) => (
                 <button key={h} type="button" onClick={() => setStartHour(h)}
@@ -158,7 +163,7 @@ function TurfDetails() {
               ))}
             </div>
 
-            <p className="label mt-6">Duration</p>
+            <Label className="mt-6">Duration</Label>
             <div className="grid grid-cols-4 gap-1.5">
               {DURATIONS.map((d) => (
                 <button key={d} type="button" onClick={() => setDuration(d)}
@@ -185,17 +190,17 @@ function TurfDetails() {
               </div>
             )}
 
-            <button onClick={onBook} disabled={book.isPending || user?.role === "owner"}
-                    className="btn mt-6 w-full !py-4 text-base">
+            <Button onClick={onBook} disabled={book.isPending || user?.role === "owner"}
+                    className="mt-6 w-full py-4 text-base">
               {book.isPending
                 ? <><LoaderCircle className="h-5 w-5 animate-spin" /> Booking…</>
                 : <>{user ? "Book this turf" : "Sign in to book"} <ArrowRight className="h-5 w-5" /></>}
-            </button>
+            </Button>
             <p className="muted mt-4 flex items-center justify-center gap-1.5 text-center text-xs">
               <ShieldCheck className="h-4 w-4 text-lime-glow" />
               Slot is locked for you — no double booking.
             </p>
-          </div>
+          </Card>
         </Fade>
       </div>
     </div>

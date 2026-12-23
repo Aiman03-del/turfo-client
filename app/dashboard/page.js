@@ -12,8 +12,11 @@ import {
 } from "lucide-react";
 import { api, clearAuth, saveAuth, getToken } from "@/lib/api";
 import { money } from "@/lib/format";
-import AuthGate from "@/components/AuthGate";
+import AuthGate from "@/components/auth/AuthGate";
 import { ErrorState, Fade, Loading } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 // One dashboard route, clean stat cards + shortcuts per role.
 // Stats are real DB numbers: /dashboard/stats (player/owner),
@@ -86,9 +89,9 @@ function Dashboard({ user }) {
   return (
     <>
       <Fade>
-        <p className="badge border border-lime-glow/30 bg-lime-glow/10 text-lime-glow capitalize">
+        <Badge variant="outline" >
           {user.role} dashboard
-        </p>
+        </Badge>
         <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
           {greeting}, <span className="text-lime-glow">{firstName}.</span>
         </h1>
@@ -102,13 +105,13 @@ function Dashboard({ user }) {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {(STAT_DEFS[user.role] || []).map(([key, label, Icon, format], i) => (
               <Fade key={key} delay={i * 0.06}>
-                <div className="card h-full p-6">
+                <Card className="h-full p-6">
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-glow/15 text-lime-glow">
                     <Icon className="h-5 w-5" />
                   </span>
                   <p className="mt-5 text-3xl font-extrabold">{format(stats.data?.[key] ?? 0)}</p>
                   <p className="muted mt-1 text-sm">{label}</p>
-                </div>
+                </Card>
               </Fade>
             ))}
           </div>
@@ -117,37 +120,37 @@ function Dashboard({ user }) {
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {(SHORTCUTS[user.role] || []).map(([href, title, text], i) => (
           <Fade key={href} delay={i * 0.06}>
-            <Link href={href}
-                  className="card group flex h-full items-center justify-between gap-4 p-6 transition hover:border-lime-glow/50">
+            <Card asChild className="group flex h-full items-center justify-between gap-4 p-6 transition hover:border-lime-glow/50"><Link href={href}
+                  >
               <span>
                 <span className="block text-lg font-bold">{title}</span>
                 <span className="muted mt-1 block text-sm">{text}</span>
               </span>
               <ArrowRight className="h-5 w-5 shrink-0 text-lime-glow transition group-hover:translate-x-1" />
-            </Link>
+            </Link></Card>
           </Fade>
         ))}
         {user.role === "owner" && (
           <Fade delay={0.18}>
-            <Link href="/my-turfs/new" className="btn h-full w-full !rounded-3xl !py-6 text-base">
+            <Button asChild className="h-full w-full rounded-3xl py-6 text-base"><Link href="/my-turfs/new" >
               <Plus className="h-5 w-5" /> Add new turf
-            </Link>
+            </Link></Button>
           </Fade>
         )}
         {user.role === "admin" && (
           <Fade delay={0.18}>
-            <div className="card flex h-full items-center gap-3 p-6">
+            <Card className="flex h-full items-center gap-3 p-6">
               <ShieldCheck className="h-6 w-6 shrink-0 text-lime-glow" />
               <p className="muted text-sm">Role changes and blocking apply immediately — the server re-reads every user.</p>
-            </div>
+            </Card>
           </Fade>
         )}
         {user.role === "player" && (
           <Fade delay={0.12}>
-            <div className="card flex h-full items-center gap-3 p-6">
+            <Card className="flex h-full items-center gap-3 p-6">
               <LayoutDashboard className="h-6 w-6 shrink-0 text-lime-glow" />
               <p className="muted text-sm">Paid bookings wait for owner approval, then you&apos;re all set to play.</p>
-            </div>
+            </Card>
           </Fade>
         )}
       </div>

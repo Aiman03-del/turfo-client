@@ -10,8 +10,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { LoaderCircle } from "lucide-react";
 import { api, safeNext, saveAuth } from "@/lib/api";
-import GoogleButton from "@/components/GoogleButton";
+import GoogleButton from "@/components/auth/GoogleButton";
 import { Fade, Loading, Notice } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FieldError, Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name"),
@@ -47,7 +51,7 @@ function RegisterForm() {
         </h1>
         <p className="muted mt-3 text-center">One account to book turfs — or list your own.</p>
 
-        <form onSubmit={handleSubmit(submit)} noValidate className="card mt-10 grid gap-5 p-6 sm:p-8">
+        <Card as="form" onSubmit={handleSubmit(submit)} noValidate className="mt-10 grid gap-5 p-6 sm:p-8">
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Account type">
             {[["player", "Player", "Book turfs"], ["owner", "Turf owner", "List turfs"]].map(
               ([value, title, text]) => (
@@ -64,35 +68,35 @@ function RegisterForm() {
             )}
           </div>
           <div>
-            <label className="label" htmlFor="name">Name</label>
-            <input id="name" autoComplete="name" className="input" placeholder="Your name"
+            <Label  htmlFor="name">Name</Label>
+            <Input id="name" autoComplete="name"  placeholder="Your name"
                    {...register("name")} />
-            {errors.name && <p className="field-error">{errors.name.message}</p>}
+            {errors.name && <FieldError >{errors.name.message}</FieldError>}
           </div>
           <div>
-            <label className="label" htmlFor="email">Email</label>
-            <input id="email" type="email" autoComplete="email" className="input"
+            <Label  htmlFor="email">Email</Label>
+            <Input id="email" type="email" autoComplete="email" 
                    placeholder="you@example.com" {...register("email")} />
-            {errors.email && <p className="field-error">{errors.email.message}</p>}
+            {errors.email && <FieldError >{errors.email.message}</FieldError>}
           </div>
           <div>
-            <label className="label" htmlFor="password">Password</label>
-            <input id="password" type="password" autoComplete="new-password" className="input"
+            <Label  htmlFor="password">Password</Label>
+            <Input id="password" type="password" autoComplete="new-password" 
                    placeholder="At least 6 characters" {...register("password")} />
-            {errors.password && <p className="field-error">{errors.password.message}</p>}
+            {errors.password && <FieldError >{errors.password.message}</FieldError>}
           </div>
           {(errors.root || googleError) && (
             <Notice tone="error">{errors.root?.message || googleError}</Notice>
           )}
-          <button className="btn w-full" disabled={isSubmitting}>
+          <Button className="w-full" disabled={isSubmitting}>
             {isSubmitting && <LoaderCircle className="h-4 w-4 animate-spin" />} Create account
-          </button>
+          </Button>
           <div className="flex items-center gap-3 text-xs text-white/40">
             <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
           </div>
           <GoogleButton next={next} onError={setGoogleError} />
           <p className="muted text-center text-xs">Google sign-up creates a player account.</p>
-        </form>
+        </Card>
 
         <p className="muted mt-6 text-center text-sm">
           Already have an account?{" "}

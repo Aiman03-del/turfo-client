@@ -8,9 +8,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarCheck, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { money } from "@/lib/format";
-import AuthGate from "@/components/AuthGate";
-import { TurfVisual } from "@/components/TurfCard";
+import AuthGate from "@/components/auth/AuthGate";
+import { TurfVisual } from "@/components/turf/TurfCard";
 import { Empty, ErrorState, Fade, Loading, Notice, PageHead } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 // Owner CRUD list: create / edit (full form) / activate-deactivate / delete.
 // Booking approvals live on their own page: /owner-bookings.
@@ -40,10 +43,10 @@ function MyTurfs() {
       <PageHead title="My turfs" subtitle="Your grounds, prices and availability."
                 action={
                   <div className="flex gap-2.5">
-                    <Link href="/owner-bookings" className="btn-outline">
+                    <Button asChild variant="outline"><Link href="/owner-bookings" >
                       <CalendarCheck className="h-4 w-4" /> Bookings
-                    </Link>
-                    <Link href="/my-turfs/new" className="btn"><Plus className="h-4 w-4" /> Add turf</Link>
+                    </Link></Button>
+                    <Button asChild><Link href="/my-turfs/new" ><Plus className="h-4 w-4" /> Add turf</Link></Button>
                   </div>
                 } />
 
@@ -54,18 +57,17 @@ function MyTurfs() {
         : turfs.length === 0 ? (
           <Empty title="No turfs yet"
                  text="List your first ground and players near you can start booking it."
-                 action={<Link href="/my-turfs/new" className="btn"><Plus className="h-4 w-4" /> Add your first turf</Link>} />
+                 action={<Button asChild><Link href="/my-turfs/new" ><Plus className="h-4 w-4" /> Add your first turf</Link></Button>} />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {turfs.map((turf, i) => (
               <Fade key={turf._id} delay={Math.min(i, 5) * 0.05}>
-                <article className="card h-full overflow-hidden">
+                <Card as="article" className="h-full overflow-hidden">
                   <div className="relative">
                     <TurfVisual turf={turf} />
-                    <span className={`badge absolute left-4 top-4 ${
-                      turf.isActive ? "bg-lime-glow text-pitch-950" : "bg-red-500/25 text-red-100"}`}>
+                    <Badge className={`absolute left-4 top-4 ${ turf.isActive ? "bg-lime-glow text-pitch-950" : "bg-red-500/25 text-red-100"}`}>
                       {turf.isActive ? "Live" : "Inactive"}
-                    </span>
+                    </Badge>
                   </div>
                   <div className="p-5">
                     <h3 className="truncate text-lg font-bold">{turf.name}</h3>
@@ -77,22 +79,22 @@ function MyTurfs() {
                       <span className="muted text-sm"> /hour</span>
                     </p>
                     <div className="mt-5 flex flex-wrap gap-2">
-                      <Link href={`/my-turfs/edit?id=${turf._id}`} className="btn btn-sm">
+                      <Button asChild size="sm"><Link href={`/my-turfs/edit?id=${turf._id}`} >
                         <Pencil className="h-4 w-4" /> Edit
-                      </Link>
-                      <button className="btn-outline btn-sm" disabled={update.isPending}
+                      </Link></Button>
+                      <Button variant="outline" size="sm"  disabled={update.isPending}
                               onClick={() => update.mutate({ id: turf._id, body: { isActive: !turf.isActive } })}>
                         {turf.isActive ? "Deactivate" : "Activate"}
-                      </button>
-                      <button className="btn-outline btn-danger btn-sm" disabled={remove.isPending}
+                      </Button>
+                      <Button variant="danger" size="sm"  disabled={remove.isPending}
                               aria-label={`Delete ${turf.name}`}
                               onClick={() => confirm(`Delete "${turf.name}"? This cannot be undone.`) &&
                                 remove.mutate(turf._id)}>
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
-                </article>
+                </Card>
               </Fade>
             ))}
           </div>

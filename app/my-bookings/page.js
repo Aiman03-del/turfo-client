@@ -8,9 +8,10 @@ import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
-import AuthGate from "@/components/AuthGate";
-import BookingCard from "@/components/BookingCard";
+import AuthGate from "@/components/auth/AuthGate";
+import BookingCard from "@/components/booking/BookingCard";
 import { Empty, ErrorState, Fade, Loading, Notice, PageHead } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 
 // Player booking history with status + payment status.
 // Stripe sends the player back here with ?paid=1 (success) or ?paid=0.
@@ -58,7 +59,7 @@ function MyBookings() {
   return (
     <>
       <PageHead title="My bookings" subtitle="Your games, payments and their status."
-                action={<Link href="/" className="btn">Book a turf</Link>} />
+                action={<Button asChild><Link href="/" >Book a turf</Link></Button>} />
 
       {paid === "1" && confirmState === "verifying" && <div className="mb-6"><Notice>
         Verifying your payment with Stripe…
@@ -81,28 +82,28 @@ function MyBookings() {
         : bookings.length === 0 ? (
           <Empty title="No bookings yet"
                  text="When you book a turf, it will show up here with its payment status."
-                 action={<Link href="/" className="btn">Find a turf</Link>} />
+                 action={<Button asChild><Link href="/" >Find a turf</Link></Button>} />
         ) : (
           <div className="grid gap-5">
             {bookings.map((b, i) => (
               <Fade key={b._id} delay={Math.min(i, 5) * 0.05}>
                 <BookingCard booking={b}>
                   {b.paymentStatus === "unpaid" && b.status !== "cancelled" && (
-                    <Link href={`/payment?bookingId=${b._id}`} className="btn btn-sm">
+                    <Button asChild size="sm"><Link href={`/payment?bookingId=${b._id}`} >
                       <CreditCard className="h-4 w-4" /> Pay now
-                    </Link>
+                    </Link></Button>
                   )}
                   {!["cancelled", "completed"].includes(b.status) && (
-                    <button className="btn-outline btn-sm" disabled={cancel.isPending}
+                    <Button variant="outline" size="sm"  disabled={cancel.isPending}
                             onClick={() => confirm("Cancel this booking?") && cancel.mutate(b._id)}>
                       Cancel booking
-                    </button>
+                    </Button>
                   )}
                   {b.status === "cancelled" && (
-                    <button className="btn-outline btn-danger btn-sm" disabled={remove.isPending}
+                    <Button variant="danger" size="sm"  disabled={remove.isPending}
                             onClick={() => confirm("Delete this booking permanently?") && remove.mutate(b._id)}>
                       <Trash2 className="h-4 w-4" /> Delete
-                    </button>
+                    </Button>
                   )}
                 </BookingCard>
               </Fade>

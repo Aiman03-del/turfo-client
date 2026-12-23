@@ -7,9 +7,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import AuthGate from "@/components/AuthGate";
-import TurfForm from "@/components/TurfForm";
+import AuthGate from "@/components/auth/AuthGate";
+import TurfForm from "@/components/turf/TurfForm";
 import { ErrorState, Fade, Loading, PageHead } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 
 // Owner edits a turf (CRUD: update). Loads GET /turfs/:id, saves PUT /turfs/:id.
 // Static export (Cloudflare Pages): the turf id arrives as ?id= instead of
@@ -33,7 +34,7 @@ function EditTurf() {
   return (
     <>
       <PageHead title="Edit turf" subtitle={turf.name}
-                action={<Link href="/my-turfs" className="btn-outline">Back to my turfs</Link>} />
+                action={<Button asChild variant="outline"><Link href="/my-turfs" >Back to my turfs</Link></Button>} />
       <Fade>
         <TurfForm
           key={turf._id}

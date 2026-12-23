@@ -3,8 +3,8 @@
 // ============================================================
 import "./globals.css";
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Providers from "@/components/Providers";
+import Navbar from "@/components/layout/Navbar";
+import Providers from "@/components/layout/Providers";
 
 export const metadata = {
   title: "Turfo — Find your pitch. Play more.",

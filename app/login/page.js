@@ -10,8 +10,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { LoaderCircle } from "lucide-react";
 import { api, safeNext, saveAuth } from "@/lib/api";
-import GoogleButton from "@/components/GoogleButton";
+import GoogleButton from "@/components/auth/GoogleButton";
 import { Fade, Loading, Notice } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FieldError, Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 const schema = z.object({
   email: z.string().trim().email("Enter a valid email"),
@@ -51,30 +55,30 @@ function LoginForm() {
         </h1>
         <p className="muted mt-3 text-center">Sign in to book your next game.</p>
 
-        <form onSubmit={handleSubmit(submit)} noValidate className="card mt-10 grid gap-5 p-6 sm:p-8">
+        <Card as="form" onSubmit={handleSubmit(submit)} noValidate className="mt-10 grid gap-5 p-6 sm:p-8">
           <div>
-            <label className="label" htmlFor="email">Email</label>
-            <input id="email" type="email" autoComplete="email" className="input"
+            <Label  htmlFor="email">Email</Label>
+            <Input id="email" type="email" autoComplete="email" 
                    placeholder="you@example.com" {...register("email")} />
-            {errors.email && <p className="field-error">{errors.email.message}</p>}
+            {errors.email && <FieldError >{errors.email.message}</FieldError>}
           </div>
           <div>
-            <label className="label" htmlFor="password">Password</label>
-            <input id="password" type="password" autoComplete="current-password" className="input"
+            <Label  htmlFor="password">Password</Label>
+            <Input id="password" type="password" autoComplete="current-password" 
                    placeholder="••••••••" {...register("password")} />
-            {errors.password && <p className="field-error">{errors.password.message}</p>}
+            {errors.password && <FieldError >{errors.password.message}</FieldError>}
           </div>
           {(errors.root || googleError) && (
             <Notice tone="error">{errors.root?.message || googleError}</Notice>
           )}
-          <button className="btn w-full" disabled={isSubmitting}>
+          <Button className="w-full" disabled={isSubmitting}>
             {isSubmitting && <LoaderCircle className="h-4 w-4 animate-spin" />} Sign in
-          </button>
+          </Button>
           <div className="flex items-center gap-3 text-xs text-white/40">
             <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
           </div>
           <GoogleButton next={next} onError={setGoogleError} />
-        </form>
+        </Card>
 
         <p className="muted mt-6 text-center text-sm">
           New to Turfo?{" "}
@@ -88,10 +92,10 @@ function LoginForm() {
           <p className="text-xs uppercase tracking-wider text-white/40">Demo accounts — tap to fill</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             {DEMO.map(([role, email, password]) => (
-              <button key={role} type="button" className="btn-outline btn-sm"
+              <Button variant="outline" size="sm" key={role} type="button" 
                       onClick={() => { setValue("email", email); setValue("password", password); }}>
                 {role}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

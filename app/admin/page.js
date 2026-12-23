@@ -7,8 +7,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { money } from "@/lib/format";
-import AuthGate from "@/components/AuthGate";
+import AuthGate from "@/components/auth/AuthGate";
 import { Empty, ErrorState, Fade, Loading, Notice, PageHead, StatusBadge } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input, Select } from "@/components/ui/input";
 
 // Admin: all users (change role / block-unblock) + all payments.
 // You cannot change your own role or block yourself from here.
@@ -56,8 +60,8 @@ function Admin({ user }) {
           <label className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
             <span className="sr-only">Search users</span>
-            <input value={search} onChange={(e) => setSearch(e.target.value)}
-                   placeholder="Search name, email, role…" className="input w-64 !py-2.5 !pl-10" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)}
+                   placeholder="Search name, email, role…" className="w-64 py-2.5 pl-10" />
           </label>
         </div>
 
@@ -66,7 +70,7 @@ function Admin({ user }) {
           : visibleUsers.length === 0 ? (
             <Empty title="No users found" text="Try a different search." />
           ) : (
-            <div className="card overflow-x-auto">
+            <Card className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-[15px]">
                 <thead>
                   <tr className="border-b border-white/10 text-sm text-white/50">
@@ -90,8 +94,8 @@ function Admin({ user }) {
                         <td className="px-5 py-4">
                           <label>
                             <span className="sr-only">Role for {u.name}</span>
-                            <select value={u.role} disabled={isSelf || updateUser.isPending}
-                                    className="input w-auto !py-2 disabled:opacity-50"
+                            <Select value={u.role} disabled={isSelf || updateUser.isPending}
+                                    className="w-auto py-2 disabled:opacity-50"
                                     onChange={(e) => updateUser.mutate({
                                       id: u._id,
                                       body: { role: e.target.value },
@@ -100,17 +104,17 @@ function Admin({ user }) {
                               <option value="player">Player</option>
                               <option value="owner">Owner</option>
                               <option value="admin">Admin</option>
-                            </select>
+                            </Select>
                           </label>
                         </td>
                         <td className="px-5 py-4">
                           {u.isBlocked
-                            ? <span className="badge bg-red-400/15 text-red-300">Blocked</span>
-                            : <span className="badge bg-lime-glow/15 text-lime-glow">Active</span>}
+                            ? <Badge variant="danger" >Blocked</Badge>
+                            : <Badge variant="success" >Active</Badge>}
                         </td>
                         <td className="px-5 py-4 text-right">
-                          <button disabled={isSelf || updateUser.isPending}
-                                  className={`btn-outline btn-sm ${u.isBlocked ? "" : "btn-danger"}`}
+                          <Button variant={u.isBlocked ? "outline" : "danger"} size="sm" disabled={isSelf || updateUser.isPending}
+                                  
                                   onClick={() => {
                                     const verb = u.isBlocked ? "Unblock" : "Block";
                                     if (confirm(`${verb} ${u.name}?`)) {
@@ -122,14 +126,14 @@ function Admin({ user }) {
                                     }
                                   }}>
                             <Ban className="h-4 w-4" /> {u.isBlocked ? "Unblock" : "Block"}
-                          </button>
+                          </Button>
                         </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-            </div>
+            </Card>
           )}
       </Fade>
 
@@ -140,7 +144,7 @@ function Admin({ user }) {
           : payments.data.length === 0 ? (
             <Empty title="No payments yet" text="Paid bookings will appear here." />
           ) : (
-            <div className="card overflow-x-auto">
+            <Card className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-[15px]">
                 <thead>
                   <tr className="border-b border-white/10 text-sm text-white/50">
@@ -168,7 +172,7 @@ function Admin({ user }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Card>
           )}
       </Fade>
     </>

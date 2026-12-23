@@ -10,8 +10,12 @@ import {
   MapPin, Search, ShieldCheck,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import TurfCard from "@/components/TurfCard";
+import TurfCard from "@/components/turf/TurfCard";
 import { Empty, ErrorState, Fade, SkeletonCards } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input, Select } from "@/components/ui/input";
 
 // Home: dark premium hero + server-side search / filter / sort / pagination.
 // This page only sends query params; all filtering happens on the API.
@@ -66,10 +70,10 @@ export default function HomePage() {
 
         <div className="wrap relative pb-16 pt-16 text-center sm:pt-24">
           <Fade>
-            <p className="badge mx-auto border border-lime-glow/30 bg-lime-glow/10 px-3 py-1.5 text-lime-glow">
+            <Badge variant="outline" className="mx-auto px-3 py-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-lime-glow" />
               Football &amp; cricket turfs, bookable by the hour
-            </p>
+            </Badge>
             <h1 className="mx-auto mt-7 max-w-3xl text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl">
               Find your perfect{" "}
               <span className="text-lime-glow">Turf.</span>
@@ -82,8 +86,8 @@ export default function HomePage() {
           </Fade>
 
           <Fade delay={0.1}>
-            <form
-              className="card mx-auto mt-10 grid max-w-3xl gap-3 p-3 text-left sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center sm:rounded-full"
+            <Card as="form"
+              className="mx-auto mt-10 grid max-w-3xl gap-3 p-3 text-left sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center sm:rounded-full"
               onSubmit={(e) => {
                 e.preventDefault();
                 document.getElementById("turfs")?.scrollIntoView({ behavior: "smooth" });
@@ -111,8 +115,8 @@ export default function HomePage() {
                   <option value="both" className="bg-pitch-900">Both</option>
                 </select>
               </label>
-              <button className="btn"><Search className="h-4 w-4" /> Search</button>
-            </form>
+              <Button ><Search className="h-4 w-4" /> Search</Button>
+            </Card>
             <p className="muted mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
               <span className="inline-flex items-center gap-1.5"><CalendarCheck className="h-4 w-4 text-lime-glow" /> Instant booking</span>
               <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-lime-glow" /> No double booking</span>
@@ -135,18 +139,18 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-3">
             <label>
               <span className="sr-only">Max price per hour</span>
-              <input type="number" min="0" value={maxPrice} onChange={resetPage(setMaxPrice)}
-                     placeholder="Max ৳ / hour" className="input w-36 !py-2.5" />
+              <Input type="number" min="0" value={maxPrice} onChange={resetPage(setMaxPrice)}
+                     placeholder="Max ৳ / hour" className="w-36 py-2.5" />
             </label>
             <label>
               <span className="sr-only">Sort turfs</span>
-              <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}
-                      className="input w-auto !py-2.5">
+              <Select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}
+                      className="w-auto py-2.5">
                 <option value="newest">Newest first</option>
                 <option value="priceAsc">Price: low to high</option>
                 <option value="priceDesc">Price: high to low</option>
                 <option value="nameAsc">Name A–Z</option>
-              </select>
+              </Select>
             </label>
           </div>
         </div>
@@ -159,7 +163,7 @@ export default function HomePage() {
           <Empty
             title="No turfs match your search"
             text="Try a different name, location or price — or clear the filters to see everything."
-            action={hasFilters && <button onClick={clearFilters} className="btn">Clear filters</button>}
+            action={hasFilters && <Button onClick={clearFilters} >Clear filters</Button>}
           />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -173,15 +177,15 @@ export default function HomePage() {
 
         {data && data.totalPages > 1 && (
           <nav className="mt-12 flex items-center justify-center gap-4" aria-label="Turf pages">
-            <button className="btn-outline btn-sm" disabled={page <= 1}
+            <Button variant="outline" size="sm"  disabled={page <= 1}
                     onClick={() => setPage(page - 1)}>
               <ChevronLeft className="h-4 w-4" /> Prev
-            </button>
+            </Button>
             <span className="muted text-sm">Page {page} of {data.totalPages}</span>
-            <button className="btn-outline btn-sm" disabled={page >= data.totalPages}
+            <Button variant="outline" size="sm"  disabled={page >= data.totalPages}
                     onClick={() => setPage(page + 1)}>
               Next <ChevronRight className="h-4 w-4" />
-            </button>
+            </Button>
           </nav>
         )}
       </section>
@@ -196,13 +200,13 @@ export default function HomePage() {
             [CreditCard, "Pay & play", "Pay online, the owner approves, you play."],
           ].map(([Icon, title, text], i) => (
             <Fade key={title} delay={i * 0.08}>
-              <div className="card h-full p-7">
+              <Card className="h-full p-7">
                 <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-lime-glow/15 text-lime-glow">
                   <Icon className="h-6 w-6" />
                 </span>
                 <h3 className="mt-4 font-bold">{title}</h3>
                 <p className="muted mt-1.5 text-sm">{text}</p>
-              </div>
+              </Card>
             </Fade>
           ))}
         </div>
@@ -219,9 +223,9 @@ export default function HomePage() {
               Reach players near you, approve bookings from your dashboard,
               and never double-book a slot again.
             </p>
-            <Link href="/register" className="btn mt-7">
+            <Button asChild className="mt-7"><Link href="/register" >
               Become a partner <ArrowRight className="h-4 w-4" />
-            </Link>
+            </Link></Button>
           </div>
         </Fade>
       </section>

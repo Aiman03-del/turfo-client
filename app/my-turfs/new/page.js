@@ -5,8 +5,8 @@
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import AuthGate from "@/components/AuthGate";
-import TurfForm from "@/components/TurfForm";
+import AuthGate from "@/components/auth/AuthGate";
+import TurfForm from "@/components/turf/TurfForm";
 import { Fade, PageHead } from "@/components/ui";
 
 // Owner creates a turf (CRUD: create). POST /turfs

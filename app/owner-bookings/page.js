@@ -7,9 +7,10 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { api } from "@/lib/api";
-import AuthGate from "@/components/AuthGate";
-import BookingCard from "@/components/BookingCard";
+import AuthGate from "@/components/auth/AuthGate";
+import BookingCard from "@/components/booking/BookingCard";
 import { Empty, ErrorState, Fade, Loading, Notice, PageHead } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 
 const FILTERS = [
   ["all", "All"],
@@ -49,7 +50,7 @@ function OwnerBookings() {
         subtitle={needsApproval
           ? `${needsApproval} paid booking${needsApproval === 1 ? "" : "s"} waiting for your approval.`
           : "Bookings on your turfs, newest first."}
-        action={<Link href="/my-turfs" className="btn-outline">My turfs</Link>}
+        action={<Button asChild variant="outline"><Link href="/my-turfs" >My turfs</Link></Button>}
       />
 
       <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter bookings">
@@ -80,23 +81,23 @@ function OwnerBookings() {
               <Fade key={b._id} delay={Math.min(i, 5) * 0.05}>
                 <BookingCard booking={b} showPlayer>
                   {b.status === "paid" && (
-                    <button className="btn btn-sm" disabled={setStatus.isPending}
+                    <Button size="sm"  disabled={setStatus.isPending}
                             onClick={() => setStatus.mutate({ id: b._id, status: "approved" })}>
                       <Check className="h-4 w-4" /> Approve
-                    </button>
+                    </Button>
                   )}
                   {b.status === "approved" && (
-                    <button className="btn btn-sm" disabled={setStatus.isPending}
+                    <Button size="sm"  disabled={setStatus.isPending}
                             onClick={() => setStatus.mutate({ id: b._id, status: "completed" })}>
                       <Check className="h-4 w-4" /> Mark completed
-                    </button>
+                    </Button>
                   )}
                   {["pending", "paid", "approved"].includes(b.status) && (
-                    <button className="btn-outline btn-danger btn-sm" disabled={setStatus.isPending}
+                    <Button variant="danger" size="sm"  disabled={setStatus.isPending}
                             onClick={() => confirm("Cancel this booking?") &&
                               setStatus.mutate({ id: b._id, status: "cancelled" })}>
                       Cancel
-                    </button>
+                    </Button>
                   )}
                 </BookingCard>
               </Fade>

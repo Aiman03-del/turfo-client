@@ -9,8 +9,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, Check, Clock, CreditCard, LoaderCircle, MapPin } from "lucide-react";
 import { api } from "@/lib/api";
 import { money, prettyDate, prettyTime } from "@/lib/format";
-import AuthGate from "@/components/AuthGate";
+import AuthGate from "@/components/auth/AuthGate";
 import { Empty, ErrorState, Fade, Loading, Notice, StatusBadge } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 // Payment step of the booking flow: booking summary -> pay.
 // Static export (Cloudflare Pages): the booking id arrives as ?bookingId=
@@ -45,7 +47,7 @@ function Payment() {
     return (
       <Empty title="Booking not found"
              text="No booking was selected."
-             action={<Link href="/my-bookings" className="btn">My bookings</Link>} />
+             action={<Button asChild><Link href="/my-bookings" >My bookings</Link></Button>} />
     );
   }
   if (isPending) return <Loading label="Loading your booking…" />;
@@ -54,7 +56,7 @@ function Payment() {
     return (
       <Empty title="Booking not found"
              text="This booking does not exist, or it belongs to another account."
-             action={<Link href="/my-bookings" className="btn">My bookings</Link>} />
+             action={<Button asChild><Link href="/my-bookings" >My bookings</Link></Button>} />
     );
   }
 
@@ -86,7 +88,7 @@ function Payment() {
           : "One last step to lock your slot."}
       </p>
 
-      <div className="card mt-10 p-6 sm:p-8">
+      <Card className="mt-10 p-6 sm:p-8">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-xl font-bold">{booking.turf?.name || "Turf"}</h2>
           <StatusBadge value={booking.status} />
@@ -120,14 +122,14 @@ function Payment() {
         {booking.status === "cancelled" ? (
           <div className="mt-6"><Notice tone="error">This booking was cancelled, so it cannot be paid.</Notice></div>
         ) : alreadyPaid ? (
-          <Link href="/my-bookings" className="btn mt-6 w-full !py-4">View my bookings</Link>
+          <Button asChild className="mt-6 w-full py-4"><Link href="/my-bookings" >View my bookings</Link></Button>
         ) : (
           <>
-            <button onClick={() => pay.mutate()} disabled={pay.isPending} className="btn mt-6 w-full !py-4 text-base">
+            <Button onClick={() => pay.mutate()} disabled={pay.isPending} className="mt-6 w-full py-4 text-base">
               {pay.isPending
                 ? <><LoaderCircle className="h-5 w-5 animate-spin" /> Processing…</>
                 : <><CreditCard className="h-5 w-5" /> Pay {money(booking.totalPrice)}</>}
-            </button>
+            </Button>
             <p className="muted mt-4 text-center text-xs">
               Secure payment via Stripe Checkout when configured;
               otherwise this runs as a demo payment. Test card: 4242 4242 4242 4242.
@@ -138,7 +140,7 @@ function Payment() {
             </button>
           </>
         )}
-      </div>
+      </Card>
     </Fade>
   );
 }
