@@ -1,0 +1,99 @@
+"use client";
+// ============================================================
+// My bookings: player history, pay/cancel/delete, Stripe return banner
+// ============================================================
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CreditCard, Trash2 } from "lucide-react";
+import { api } from "@/lib/api";
+import AuthGate from "@/components/AuthGate";
+import BookingCard from "@/components/BookingCard";
+import { Empty, ErrorState, Fade, Loading, Notice, PageHead } from "@/components/ui";
+
+// Player booking history with status + payment status.
+// Stripe sends the player back here with ?paid=1 (success) or ?paid=0.
+function MyBookings() {
+  const paid = useSearchParams().get("paid");
+  const queryClient = useQueryClient();
+  const [actionError, setActionError] = useState("");
+
+  const { data: bookings, isPending, isError, error, refetch } = useQuery({
+    queryKey: ["my-bookings"],
+    queryFn: async () => (await api("/bookings/mine")).bookings,
+  });
+
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+  const cancel = useMutation({
+    mutationFn: (id) => api(`/bookings/${id}/status`, {
+      method: "PUT", body: JSON.stringify({ status: "cancelled" }),
+    }),
+    onSuccess: invalidate,
+    onError: (e) => setActionError(e.message),
+  });
+  const remove = useMutation({
+    mutationFn: (id) => api(`/bookings/${id}`, { method: "DELETE" }),
+    onSuccess: invalidate,
+    onError: (e) => setActionError(e.message),
+  });
+
+  return (
+    <>
+      <PageHead title="My bookings" subtitle="Your games, payments and their status."
+                action={<Link href="/" className="btn">Book a turf</Link>} />
+
+      {paid === "1" && <div className="mb-6"><Notice tone="success">
+        Payment received — thank you! The owner will approve your booking next.
+      </Notice></div>}
+      {paid === "0" && <div className="mb-6"><Notice>
+        Payment was cancelled. Your booking is saved — you can pay any time below.
+      </Notice></div>}
+      {actionError && <div className="mb-6"><Notice tone="error">{actionError}</Notice></div>}
+
+      {isPending ? <Loading label="Loading your bookings…" />
+        : isError ? <ErrorState message={error.message} onRetry={refetch} />
+        : bookings.length === 0 ? (
+          <Empty title="No bookings yet"
+                 text="When you book a turf, it will show up here with its payment status."
+                 action={<Link href="/" className="btn">Find a turf</Link>} />
+        ) : (
+          <div className="grid gap-5">
+            {bookings.map((b, i) => (
+              <Fade key={b._id} delay={Math.min(i, 5) * 0.05}>
+                <BookingCard booking={b}>
+                  {b.paymentStatus === "unpaid" && b.status !== "cancelled" && (
+                    <Link href={`/payment?bookingId=${b._id}`} className="btn btn-sm">
+                      <CreditCard className="h-4 w-4" /> Pay now
+                    </Link>
+                  )}
+                  {!["cancelled", "completed"].includes(b.status) && (
+                    <button className="btn-outline btn-sm" disabled={cancel.isPending}
+                            onClick={() => confirm("Cancel this booking?") && cancel.mutate(b._id)}>
+                      Cancel booking
+                    </button>
+                  )}
+                  {b.status === "cancelled" && (
+                    <button className="btn-outline btn-danger btn-sm" disabled={remove.isPending}
+                            onClick={() => confirm("Delete this booking permanently?") && remove.mutate(b._id)}>
+                      <Trash2 className="h-4 w-4" /> Delete
+                    </button>
+                  )}
+                </BookingCard>
+              </Fade>
+            ))}
+          </div>
+        )}
+    </>
+  );
+}
+
+export default function MyBookingsPage() {
+  return (
+    <div className="wrap py-12 sm:py-16">
+      <AuthGate>
+        <Suspense fallback={<Loading />}><MyBookings /></Suspense>
+      </AuthGate>
+    </div>
+  );
+}
