@@ -2,7 +2,7 @@
 // ============================================================
 // My bookings: player history, pay/cancel/delete, Stripe return banner
 // ============================================================
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,9 +15,26 @@ import { Empty, ErrorState, Fade, Loading, Notice, PageHead } from "@/components
 // Player booking history with status + payment status.
 // Stripe sends the player back here with ?paid=1 (success) or ?paid=0.
 function MyBookings() {
-  const paid = useSearchParams().get("paid");
+  const searchParams = useSearchParams();
+  const paid = searchParams.get("paid");
+  const sessionId = searchParams.get("session_id");
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState("");
+  // Stripe return: "verifying" until the SERVER confirms with Stripe.
+  // The ?paid=1 flag alone is never trusted as proof of payment.
+  const [confirmState, setConfirmState] = useState(sessionId ? "verifying" : "");
+  const confirmStarted = useRef(false);
+
+  useEffect(() => {
+    if (!sessionId || confirmStarted.current) return;
+    confirmStarted.current = true;
+    api("/payments/confirm", { method: "POST", body: JSON.stringify({ sessionId }) })
+      .then(() => {
+        setConfirmState("verified");
+        queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+      })
+      .catch((e) => setConfirmState(e.message || "Payment could not be verified yet."));
+  }, [sessionId, queryClient]);
 
   const { data: bookings, isPending, isError, error, refetch } = useQuery({
     queryKey: ["my-bookings"],
@@ -43,9 +60,17 @@ function MyBookings() {
       <PageHead title="My bookings" subtitle="Your games, payments and their status."
                 action={<Link href="/" className="btn">Book a turf</Link>} />
 
-      {paid === "1" && <div className="mb-6"><Notice tone="success">
-        Payment received — thank you! The owner will approve your booking next.
+      {paid === "1" && confirmState === "verifying" && <div className="mb-6"><Notice>
+        Verifying your payment with Stripe…
       </Notice></div>}
+      {paid === "1" && confirmState === "verified" && <div className="mb-6"><Notice tone="success">
+        Payment verified — thank you! The owner will approve your booking next.
+      </Notice></div>}
+      {paid === "1" && confirmState && !["verifying", "verified"].includes(confirmState) && (
+        <div className="mb-6"><Notice tone="error">
+          {confirmState} If you were charged, wait a moment and refresh this page.
+        </Notice></div>
+      )}
       {paid === "0" && <div className="mb-6"><Notice>
         Payment was cancelled. Your booking is saved — you can pay any time below.
       </Notice></div>}
