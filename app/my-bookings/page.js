@@ -6,13 +6,54 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreditCard, Trash2 } from "lucide-react";
+import { CalendarClock, CreditCard, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import AuthGate from "@/components/auth/AuthGate";
 import BookingCard from "@/components/booking/BookingCard";
 import { Empty, ErrorState, Fade, Loading, Notice, PageHead } from "@/components/ui";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useConfirm } from "@/components/ui/dialog";
+
+// Inline reschedule form (pending, unpaid bookings only). The server
+// re-checks overlap and price; this only collects the new slot.
+function RescheduleForm({ booking, onDone, onError }) {
+  const [date, setDate] = useState(booking.date);
+  const [startTime, setStartTime] = useState(booking.startTime);
+  const [endTime, setEndTime] = useState(booking.endTime);
+  const save = useMutation({
+    mutationFn: () => api(`/bookings/${booking._id}`, {
+      method: "PUT", body: JSON.stringify({ date, startTime, endTime }),
+    }),
+    onSuccess: onDone,
+    onError: (e) => onError(e.message),
+  });
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+  return (
+    <form className="grid w-full gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end"
+          onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+      <div>
+        <Label htmlFor={`date-${booking._id}`}>New date</Label>
+        <Input id={`date-${booking._id}`} type="date" min={today} required
+               value={date} onChange={(e) => setDate(e.target.value)} />
+      </div>
+      <div>
+        <Label htmlFor={`start-${booking._id}`}>Start</Label>
+        <Input id={`start-${booking._id}`} type="time" required
+               value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+      </div>
+      <div>
+        <Label htmlFor={`end-${booking._id}`}>End</Label>
+        <Input id={`end-${booking._id}`} type="time" required
+               value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+      </div>
+      <Button size="sm" disabled={save.isPending}>
+        {save.isPending ? "Saving…" : "Save new slot"}
+      </Button>
+    </form>
+  );
+}
 
 // Player booking history with status + payment status.
 // Stripe sends the player back here with ?paid=1 (success) or ?paid=0.
@@ -22,6 +63,7 @@ function MyBookings() {
   const sessionId = searchParams.get("session_id");
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState("");
+  const [reschedulingId, setReschedulingId] = useState(null);
   const { ask, confirmDialog } = useConfirm();
   // Stripe return: "verifying" until the SERVER confirms with Stripe.
   // The ?paid=1 flag alone is never trusted as proof of payment.
@@ -98,6 +140,16 @@ function MyBookings() {
                     <Button asChild size="sm"><Link href={`/payment?bookingId=${b._id}`} >
                       <CreditCard className="h-4 w-4" /> Pay now
                     </Link></Button>
+                  )}
+                  {b.status === "pending" && b.paymentStatus !== "paid" && (
+                    <Button variant="outline" size="sm"
+                            onClick={() => setReschedulingId(reschedulingId === b._id ? null : b._id)}>
+                      <CalendarClock className="h-4 w-4" /> Reschedule
+                    </Button>
+                  )}
+                  {reschedulingId === b._id && (
+                    <RescheduleForm booking={b} onError={setActionError}
+                      onDone={() => { setReschedulingId(null); setActionError(""); invalidate(); }} />
                   )}
                   {!["cancelled", "completed"].includes(b.status) && (
                     <Button variant="outline" size="sm"  disabled={cancel.isPending}

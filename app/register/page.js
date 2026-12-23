@@ -96,14 +96,10 @@ function RegisterForm() {
           <div className="flex items-center gap-3 text-xs text-white/40">
             <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
           </div>
-          {role === "player" ? (
-            <>
-              <p className="muted text-center text-xs">Google sign-up creates a player account.</p>
-              <GoogleButton next={next} onError={setGoogleError} />
-            </>
-          ) : (
-            <p className="muted text-center text-xs">Turf owner accounts are created with email and password above.</p>
-          )}
+          <p className="muted text-center text-xs">
+            Google sign-up creates a {role === "owner" ? "turf owner" : "player"} account.
+          </p>
+          <GoogleButton next={next} onError={setGoogleError} role={role} />
         </Card>
 
         <p className="muted mt-6 text-center text-sm">

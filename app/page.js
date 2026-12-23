@@ -88,19 +88,19 @@ export default function HomePage() {
 
           <Fade delay={0.1}>
             <Card as="form"
-              className="mx-auto mt-10 grid max-w-3xl gap-3 p-3 text-left sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center sm:rounded-full"
+              className="mx-auto mt-10 grid max-w-4xl gap-3 p-3 text-left sm:grid-cols-[1fr_1fr_auto_auto] sm:items-center sm:rounded-full"
               onSubmit={(e) => {
                 e.preventDefault();
                 document.getElementById("turfs")?.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              <label className="flex items-center gap-2 px-3">
+              <label className="flex min-w-0 items-center gap-2 px-3">
                 <Search className="h-5 w-5 shrink-0 text-lime-glow" />
                 <span className="sr-only">Search turf name</span>
                 <input value={q} onChange={resetPage(setQ)} placeholder="Search by turf name"
                        className="w-full bg-transparent py-2.5 outline-none placeholder:text-white/40" />
               </label>
-              <label className="flex items-center gap-2 border-white/10 px-3 sm:border-l">
+              <label className="flex min-w-0 items-center gap-2 border-white/10 px-3 sm:border-l">
                 <MapPin className="h-5 w-5 shrink-0 text-lime-glow" />
                 <span className="sr-only">Location</span>
                 <input value={location} onChange={resetPage(setLocation)} placeholder="Area or location"

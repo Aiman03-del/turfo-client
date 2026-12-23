@@ -5,8 +5,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { getSavedUser } from "@/lib/api";
-import { Loading } from "@/components/ui";
+import { api, clearAuth, getSavedUser, getToken, saveAuth } from "@/lib/api";
+import { ErrorState, Loading } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -18,16 +18,40 @@ export default function AuthGate({ roles, children }) {
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState(undefined); // undefined = checking
+  const [sessionError, setSessionError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const saved = getSavedUser();
-    if (!saved) {
+    if (!saved || !getToken()) {
       router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
       return;
     }
-    setUser(saved);
-  }, [pathname, router]);
+    // Re-verify with the server so expired/blocked sessions and role
+    // changes apply here too, not only on the dashboard.
+    let cancelled = false;
+    api("/auth/me")
+      .then(({ user: fresh }) => {
+        if (cancelled) return;
+        saveAuth(getToken(), fresh);
+        setUser(fresh);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err.status === 401 || err.status === 403) {
+          clearAuth();
+          router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
+        } else {
+          setSessionError(err.message); // e.g. server waking up: offer retry
+        }
+      });
+    return () => { cancelled = true; };
+  }, [pathname, router, attempt]);
 
+  if (sessionError) {
+    return <ErrorState message={sessionError}
+      onRetry={() => { setSessionError(""); setAttempt((a) => a + 1); }} />;
+  }
   if (user === undefined) return <Loading label="Checking your session…" />;
   if (roles && !roles.includes(user.role)) {
     return (

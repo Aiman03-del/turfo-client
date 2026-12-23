@@ -102,14 +102,14 @@ function Dashboard({ user }) {
         : stats.isError ? (
           <div className="mt-10"><ErrorState message={stats.error.message} onRetry={stats.refetch} /></div>
         ) : (
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {(STAT_DEFS[user.role] || []).map(([key, label, Icon, format], i) => (
               <Fade key={key} delay={i * 0.06}>
-                <Card className="h-full p-6">
+                <Card className="h-full p-4 sm:p-6">
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime-glow/15 text-lime-glow">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <p className="mt-5 text-3xl font-extrabold">{format(stats.data?.[key] ?? 0)}</p>
+                  <p className="mt-4 text-2xl font-extrabold sm:mt-5 sm:text-3xl">{format(stats.data?.[key] ?? 0)}</p>
                   <p className="muted mt-1 text-sm">{label}</p>
                 </Card>
               </Fade>

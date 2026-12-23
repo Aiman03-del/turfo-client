@@ -46,26 +46,26 @@ export default function Navbar() {
   ];
 
   const linkCls = (href) =>
-    `text-sm font-medium transition hover:text-lime-glow ${
+    `inline-flex min-h-11 items-center text-sm font-medium transition hover:text-lime-glow ${
       pathname === href ? "text-lime-glow" : "text-white/75"}`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-pitch-950">
       <div className="wrap flex h-16 items-center justify-between gap-4">
         {/* Logo: sporty TURFO wordmark (grass T + ball), transparent */}
-        <Link href="/" aria-label="Turfo home" className="shrink-0">
+        <Link href="/" aria-label="Turfo home" className="flex min-h-11 shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="Turfo" className="h-10 w-auto sm:h-11" />
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
+        <nav className="hidden items-center md:flex md:gap-5 lg:gap-7" aria-label="Main">
           {links.map((l) => <Link key={l.href} href={l.href} className={linkCls(l.href)}>{l.label}</Link>)}
         </nav>
 
         <div className="hidden items-center gap-4 md:flex">
           {user ? (
             <>
-              <span className="text-sm text-white/60">
+              <span className="hidden text-sm text-white/60 lg:inline">
                 {user.name} <Badge className="ml-1">{user.role}</Badge>
               </span>
               <Button variant="outline" size="sm" onClick={logout} >
@@ -74,13 +74,13 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className="text-sm font-medium text-white/80 hover:text-lime-glow">Sign in</Link>
+              <Link href="/login" className="inline-flex min-h-11 items-center text-sm font-medium text-white/80 hover:text-lime-glow">Sign in</Link>
               <Button asChild size="sm"><Link href="/register" >Get started</Link></Button>
             </>
           )}
         </div>
 
-        <button className="md:hidden" onClick={() => setOpen(!open)}
+        <button className="-mr-2 grid h-11 w-11 place-items-center md:hidden" onClick={() => setOpen(!open)}
                 aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>

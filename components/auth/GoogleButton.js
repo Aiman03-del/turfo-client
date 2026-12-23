@@ -8,9 +8,8 @@ import { api, safeNext, saveAuth } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 
 // Google login (Google Identity Services). Renders the real button only when
-// NEXT_PUBLIC_GOOGLE_CLIENT_ID is set; otherwise a disabled placeholder keeps
-// the layout complete and explains what is missing.
-export default function GoogleButton({ next, onError }) {
+// NEXT_PUBLIC_GOOGLE_CLIENT_ID is set; otherwise nothing is rendered.
+export default function GoogleButton({ next, onError, role }) {
   const ref = useRef(null);
   const router = useRouter();
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -26,7 +25,7 @@ export default function GoogleButton({ next, onError }) {
         callback: async ({ credential }) => {
           try {
             const data = await api("/auth/google", {
-              method: "POST", body: JSON.stringify({ credential }),
+              method: "POST", body: JSON.stringify({ credential, ...(role ? { role } : {}) }),
             });
             saveAuth(data.token, data.user);
             router.push(safeNext(next));
@@ -34,8 +33,9 @@ export default function GoogleButton({ next, onError }) {
         },
       });
       ref.current.innerHTML = "";
+      const width = Math.min(400, Math.max(240, ref.current.parentElement?.clientWidth || 320));
       window.google.accounts.id.renderButton(ref.current, {
-        theme: "filled_black", size: "large", width: 320, text: "continue_with",
+        theme: "filled_black", size: "large", width, text: "continue_with",
       });
     };
     if (window.google) { init(); return () => { cancelled = true; }; }
@@ -47,7 +47,7 @@ export default function GoogleButton({ next, onError }) {
     document.body.appendChild(script);
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clientId, next]);
+  }, [clientId, next, role]);
 
   if (!clientId) return null; // never show a developer placeholder to users
   if (failed) {
