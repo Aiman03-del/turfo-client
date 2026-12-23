@@ -1,7 +1,7 @@
 // ============================================================
 // UI primitive: Input (shadcn/ui pattern, Turfo theme)
-// Works for text/email/password/date/number and, via asChild-like
-// class sharing, the same look is reused by Select below.
+// Works for text/email/password/date/number. The dropdown lives
+// in components/ui/select.js (custom Radix menu, same field look).
 // ============================================================
 import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
@@ -14,13 +14,4 @@ const Input = forwardRef(function Input({ className, type = "text", ...props }, 
   return <input ref={ref} type={type} className={cn(fieldClassName, className)} {...props} />;
 });
 
-// ===== Select: native <select> with the same field styling =====
-const Select = forwardRef(function Select({ className, children, ...props }, ref) {
-  return (
-    <select ref={ref} className={cn(fieldClassName, "[&_option]:bg-pitch-900", className)} {...props}>
-      {children}
-    </select>
-  );
-});
-
-export { Input, Select, fieldClassName };
+export { Input, fieldClassName };

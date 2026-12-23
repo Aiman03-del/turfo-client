@@ -30,3 +30,8 @@ input[type="date"], input[type="time"] { color-scheme: dark; }
   .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
   .muted { @apply text-white/55; }
 }
+
+/* ===== Dropdown + modal entrance animations (Radix data-state) ===== */
+@keyframes dropdown-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in { from { opacity: 0; transform: translate(-50%,-48%) scale(.96); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }

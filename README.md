@@ -31,7 +31,7 @@ admin supervises users and payments.
 
 ## Tech stack
 
-- **Client:** Next.js (App Router, JavaScript), Tailwind CSS v4, shadcn-style reusable UI primitives (`components/ui/`: Button, Card, Input, Select, Textarea, Badge, Label, Skeleton — built with class-variance-authority + clsx + tailwind-merge), Framer Motion, Lenis, Lucide icons, TanStack Query, React Hook Form + Zod
+- **Client:** Next.js (App Router, JavaScript), Tailwind CSS v4, shadcn-style reusable UI primitives (`components/ui/`: Button, Card, Input, Select, Dialog, Textarea, Badge, Label, Skeleton — custom dropdowns/modals on Radix, built with class-variance-authority + clsx + tailwind-merge), Framer Motion, Lenis, Lucide icons, TanStack Query, React Hook Form + Zod
 - **Server:** Node.js + Express
 - **Database:** MongoDB with Mongoose
 - **Auth:** JWT (`jsonwebtoken`) + bcrypt + Google Identity Services
