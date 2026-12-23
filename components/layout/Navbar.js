@@ -52,10 +52,10 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-pitch-950">
       <div className="wrap flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+        {/* Logo: sporty TURFO wordmark (grass T + ball), transparent */}
+        <Link href="/" aria-label="Turfo home" className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="Turfo logo" className="h-10 w-auto" />
-          Turf<span className="text-lime-glow">o</span>
+          <img src="/logo.svg" alt="Turfo" className="h-10 w-auto sm:h-11" />
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Main">

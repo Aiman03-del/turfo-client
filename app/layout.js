@@ -20,10 +20,11 @@ export default function RootLayout({ children }) {
           <main className="flex-1">{children}</main>
           <footer className="border-t border-white/10 py-10">
             <div className="wrap flex flex-col items-center justify-between gap-4 text-sm text-white/50 sm:flex-row">
-              <p className="flex items-center gap-2 font-semibold text-white/80">
+              {/* Logo: sporty TURFO wordmark, transparent */}
+              <Link href="/" aria-label="Turfo home">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.svg" alt="Turfo logo" className="h-8 w-auto" /> Turfo
-              </p>
+                <img src="/logo.svg" alt="Turfo" className="h-9 w-auto" />
+              </Link>
               <p>Book your game, skip the phone calls.</p>
               <nav className="flex gap-5">
                 <Link href="/" className="hover:text-lime-glow">Find Turf</Link>
