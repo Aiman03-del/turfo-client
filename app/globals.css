@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* ===== Turfo theme =====
+   Natural dark green, lime used sparingly for actions/accents.
+   Flat surfaces, clean typography, lots of space, subtle animation.
+   No neon glow, no glassmorphism, no decorative gradients. */
+@theme {
+  --color-pitch-950: #03120a;
+  --color-pitch-900: #062015;
+  --color-pitch-800: #0a2c1c;
+  --color-pitch-700: #0e3d26;
+  --color-pine-50: #eef7ee;
+  --color-pine-100: #d9eed9;
+  --color-pine-600: #1d9e57;
+  --color-pine-700: #157a43;
+  --color-lime-glow: #b8f34d;
+  --font-sans: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-pitch-950 text-white antialiased; }
+::selection { @apply bg-lime-glow text-pitch-950; }
+input[type="date"], input[type="time"] { color-scheme: dark; }
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-lime-glow
+      px-6 py-3 text-sm font-bold text-pitch-950 transition
+      hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2
+      focus-visible:outline-lime-glow disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border
+      border-white/25 bg-transparent px-6 py-3 text-sm font-semibold text-white
+      transition hover:border-lime-glow hover:text-lime-glow
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-glow
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm { @apply px-4 py-2 text-[13px]; }
+  .btn-danger { @apply border-red-400/40 text-red-300 hover:border-red-400 hover:text-red-200; }
+  .input {
+    @apply w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-[15px]
+      text-white outline-none transition placeholder:text-white/35
+      focus:border-lime-glow/70 focus:ring-4 focus:ring-lime-glow/10;
+  }
+  .input option { @apply bg-pitch-900 text-white; }
+  .label { @apply mb-1.5 block text-sm font-medium text-white/80; }
+  .field-error { @apply mt-1.5 text-sm text-red-300; }
+  .card { @apply rounded-3xl border border-white/10 bg-pitch-900; }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1
+      text-xs font-medium capitalize text-white/80;
+  }
+  .muted { @apply text-white/55; }
+}
