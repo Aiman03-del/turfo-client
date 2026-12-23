@@ -31,7 +31,7 @@ admin supervises users and payments.
 
 ## Tech stack
 
-- **Client:** Next.js (App Router, JavaScript), Tailwind CSS v4, Framer Motion, Lenis, Lucide icons, TanStack Query, React Hook Form + Zod
+- **Client:** Next.js (App Router, JavaScript), Tailwind CSS v4, shadcn-style reusable UI primitives (`components/ui/`: Button, Card, Input, Select, Textarea, Badge, Label, Skeleton — built with class-variance-authority + clsx + tailwind-merge), Framer Motion, Lenis, Lucide icons, TanStack Query, React Hook Form + Zod
 - **Server:** Node.js + Express
 - **Database:** MongoDB with Mongoose
 - **Auth:** JWT (`jsonwebtoken`) + bcrypt + Google Identity Services
@@ -106,8 +106,14 @@ ph-task/
 ├── client/                  # Next.js
 │   ├── app/                 # pages: home, login, register, turfs/[id],
 │   │                        # dashboard, my-bookings, my-turfs, admin
-│   ├── components/          # Navbar, GoogleButton
-│   └── lib/api.js           # fetch wrapper + token storage
+│   ├── components/
+│   │   ├── ui/              # reusable primitives: button, card, input,
+│   │   │                    # badge, label, skeleton (shadcn pattern)
+│   │   ├── layout/          # Navbar, Providers
+│   │   ├── auth/            # AuthGate, GoogleButton
+│   │   ├── turf/            # TurfCard, TurfForm
+│   │   └── booking/         # BookingCard
+│   └── lib/                 # api.js (fetch + token), utils.js (cn), format.js
 └── server/                  # Express
     └── src/
         ├── models/          # User, Turf, Booking
