@@ -52,7 +52,7 @@ export default function Navbar() {
       <div className="wrap flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-192.png" alt="Turfo logo" className="h-10 w-auto" />
+          <img src="/logo.svg" alt="Turfo logo" className="h-10 w-auto" />
           Turf<span className="text-lime-glow">o</span>
         </Link>
 

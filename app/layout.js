@@ -22,7 +22,7 @@ export default function RootLayout({ children }) {
             <div className="wrap flex flex-col items-center justify-between gap-4 text-sm text-white/50 sm:flex-row">
               <p className="flex items-center gap-2 font-semibold text-white/80">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo-192.png" alt="Turfo logo" className="h-8 w-auto" /> Turfo
+                <img src="/logo.svg" alt="Turfo logo" className="h-8 w-auto" /> Turfo
               </p>
               <p>Book your game, skip the phone calls.</p>
               <nav className="flex gap-5">
