@@ -1,0 +1,105 @@
+"use client";
+// ============================================================
+// Login page: email/password + Google, ?next= return, demo accounts
+// ============================================================
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { LoaderCircle } from "lucide-react";
+import { api, safeNext, saveAuth } from "@/lib/api";
+import GoogleButton from "@/components/GoogleButton";
+import { Fade, Loading, Notice } from "@/components/ui";
+
+const schema = z.object({
+  email: z.string().trim().email("Enter a valid email"),
+  password: z.string().min(1, "Enter your password"),
+});
+
+const DEMO = [
+  ["Player", "player@turfo.com", "player123"],
+  ["Owner", "owner@turfo.com", "owner123"],
+  ["Admin", "admin@turfo.com", "admin123"],
+];
+
+// After login, return to the page the user originally wanted (?next=),
+// otherwise land on their role dashboard.
+function LoginForm() {
+  const router = useRouter();
+  const next = useSearchParams().get("next");
+  const [googleError, setGoogleError] = useState("");
+  const {
+    register, handleSubmit, setError, setValue,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(schema) });
+
+  const submit = async (values) => {
+    try {
+      const data = await api("/auth/login", { method: "POST", body: JSON.stringify(values) });
+      saveAuth(data.token, data.user);
+      router.push(safeNext(next));
+    } catch (err) { setError("root", { message: err.message }); }
+  };
+
+  return (
+    <div className="wrap py-14 sm:py-20">
+      <Fade className="mx-auto max-w-md">
+        <h1 className="text-center text-4xl font-extrabold tracking-tight">
+          Welcome <span className="text-lime-glow">back.</span>
+        </h1>
+        <p className="muted mt-3 text-center">Sign in to book your next game.</p>
+
+        <form onSubmit={handleSubmit(submit)} noValidate className="card mt-10 grid gap-5 p-6 sm:p-8">
+          <div>
+            <label className="label" htmlFor="email">Email</label>
+            <input id="email" type="email" autoComplete="email" className="input"
+                   placeholder="you@example.com" {...register("email")} />
+            {errors.email && <p className="field-error">{errors.email.message}</p>}
+          </div>
+          <div>
+            <label className="label" htmlFor="password">Password</label>
+            <input id="password" type="password" autoComplete="current-password" className="input"
+                   placeholder="••••••••" {...register("password")} />
+            {errors.password && <p className="field-error">{errors.password.message}</p>}
+          </div>
+          {(errors.root || googleError) && (
+            <Notice tone="error">{errors.root?.message || googleError}</Notice>
+          )}
+          <button className="btn w-full" disabled={isSubmitting}>
+            {isSubmitting && <LoaderCircle className="h-4 w-4 animate-spin" />} Sign in
+          </button>
+          <div className="flex items-center gap-3 text-xs text-white/40">
+            <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
+          </div>
+          <GoogleButton next={next} onError={setGoogleError} />
+        </form>
+
+        <p className="muted mt-6 text-center text-sm">
+          New to Turfo?{" "}
+          <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"}
+                className="font-semibold text-lime-glow hover:underline">
+            Create an account
+          </Link>
+        </p>
+
+        <div className="mt-8 text-center">
+          <p className="text-xs uppercase tracking-wider text-white/40">Demo accounts — tap to fill</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {DEMO.map(([role, email, password]) => (
+              <button key={role} type="button" className="btn-outline btn-sm"
+                      onClick={() => { setValue("email", email); setValue("password", password); }}>
+                {role}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Fade>
+    </div>
+  );
+}
+
+export default function LoginPage() {
+  return <Suspense fallback={<Loading />}><LoginForm /></Suspense>;
+}
